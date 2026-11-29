@@ -30,7 +30,7 @@ export const AMBIENTES: Ambiente[] = [
     { rotulo: 'Campanhas e custos', rota: (i) => `/ies/${i}/campanhas`, icone: Megaphone, papeis: ['gestor', 'reitoria', 'coordenador', 'comercial', 'financeiro'] },
   ] },
   { id: 'crm', rotulo: 'CRM Educacional', icone: Users, itens: [
-    { rotulo: 'CRM de captação', rota: (i) => `/ies/${i}/crm`, icone: KanbanSquare },
+    { rotulo: 'Pipeline (CRM)', rota: (i) => `/ies/${i}/crm`, icone: KanbanSquare },
     { rotulo: 'Conversas aguardando resposta', rota: (i) => `/ies/${i}/conversas`, icone: MessageCircleReply, papeis: ['gestor', 'comercial'] },
     { rotulo: 'Agenda comercial', rota: (i) => `/ies/${i}/agenda`, icone: CalendarClock, papeis: ['gestor', 'comercial'] },
   ] },
