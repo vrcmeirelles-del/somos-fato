@@ -1,8 +1,9 @@
 import { CheckCircle2, Download, FileUp, GraduationCap, Loader2, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Campo, Chip, Mensagem } from '../components/ui';
 import { publico } from '../lib/api';
+import { proximoPassoIngresso } from '../lib/portalIngresso';
 import { lerBase64 } from '../lib/arquivo';
 import { moeda, rotulo } from '../lib/formato';
 import { useAcao, useCarregar } from '../lib/hooks';
@@ -22,9 +23,48 @@ function Moldura({ instituicao, children }: { instituicao?: string; children: Re
   );
 }
 
+export function VitrineIngressos() {
+  const { slug = '' } = useParams();
+  return <VitrineDaIes key={slug} slug={slug} />;
+}
+function VitrineDaIes({ slug }: { slug: string }) {
+  const [forma,setForma] = useState('');
+  const [campus,setCampus] = useState('');
+  const d = useCarregar(async () => { await publico.iniciar(); return publico.vitrineIngresso(slug); },[slug]);
+  if (d.erro) return <Moldura><p role="alert" className="text-erro">{d.erro.message}</p></Moldura>;
+  if (!d.dados) return <Moldura><p role="status">Carregando ofertas…</p></Moldura>;
+  const todas = d.dados.ofertas;
+  const ofertas = todas.filter(o => (!forma || o.forma_ingresso === forma) && (!campus || o.campus === campus));
+  return <Moldura instituicao={d.dados.instituicao}>
+    <h1 className="text-3xl font-semibold text-marinho">Portal de ingresso</h1>
+    <p className="mt-2 text-suave">Escolha uma turma e veja como iniciar sua candidatura.</p>
+    {!!todas.length && <div className="mt-3 grid gap-2 sm:grid-cols-2">
+      <Campo rotulo="Campus"><select className="campo" value={campus} onChange={e=>setCampus(e.target.value)}>
+        <option value="">Todos os campi</option>{[...new Set(todas.map(o=>o.campus))].map(x=><option key={x}>{x}</option>)}</select></Campo>
+      <Campo rotulo="Forma de ingresso"><select className="campo" value={forma} onChange={e=>setForma(e.target.value)}>
+        <option value="">Todas as formas</option>{[...new Set(todas.map(o=>o.forma_ingresso))].map(x=><option key={x} value={x}>{rotulo(x)}</option>)}</select></Campo>
+    </div>}
+    {!ofertas.length && <p className="mt-4 text-sm">Nenhuma oferta aberta neste recorte.</p>}
+    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      {ofertas.map(o=><article key={`${o.id}:${o.forma_ingresso}`} className="rounded-xl border border-linha bg-white p-4">
+        <h2 className="font-semibold">{o.curso} · {o.turma}</h2>
+        <p className="text-sm">{o.campus} · {rotulo(o.turno)} · {rotulo(o.modalidade)}</p>
+        <p className="nota">{o.coorte} · {rotulo(o.forma_ingresso)} · {o.restantes} vaga(s) na consulta</p>
+        <Link className="btn btn-peq mt-3" to={`/f/${o.formulario}?turma=${o.id}`}>Iniciar candidatura</Link>
+      </article>)}
+    </div>
+  </Moldura>;
+}
+
 // ---------------------------------------------------------------- formulário público de captação
 export function FormularioPublico() {
   const { slug = '' } = useParams();
+  return <FormularioDaOferta key={slug} slug={slug} />;
+}
+
+function FormularioDaOferta({ slug }: { slug: string }) {
+  const [params] = useSearchParams();
+  const [escolhida, setEscolhida] = useState('');
   const inicio = useRef(Date.now());
   const f = useCarregar(async () => { await publico.iniciar(); return publico.formulario(slug); }, [slug]);
   const acao = useAcao();
@@ -48,20 +88,36 @@ export function FormularioPublico() {
       </Moldura>
     );
   }
+  const oferta = d.ofertas?.find(o => String(o.id) === (escolhida || params.get('turma')));
   return (
     <Moldura instituicao={d.instituicao}>
       <h1 className="text-2xl font-semibold text-marinho">{d.titulo}</h1>
       {d.descricao && <p className="mt-1 text-suave">{d.descricao}</p>}
-      <form className="mt-4 space-y-3 rounded-xl border border-linha bg-white p-5" onSubmit={(e) => { e.preventDefault(); void acao.executar(async () => {
-        const r = await publico.inscrever(slug, { ...dados, curso_id: Number(dados.curso_id), versao_consentimento: d.versao_consentimento, tempo_ms: Date.now() - inicio.current });
+      {d.coorte && d.forma_ingresso && <p className="mt-2 text-sm"><Chip>{d.coorte}</Chip> <Chip>{rotulo(d.forma_ingresso)}</Chip></p>}
+      {d.ofertas && <section className="mt-4" aria-labelledby="ofertas-titulo">
+        <h2 id="ofertas-titulo" className="font-semibold">Escolha sua turma</h2>
+        {!d.ofertas.length && <p className="mt-2 text-sm text-suave">Não há vagas abertas para novas candidaturas nesta página.</p>}
+        {d.ofertas.length > 0 && <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          {d.ofertas.map(o => <button key={o.id} type="button" aria-pressed={oferta?.id === o.id}
+            className={`rounded-xl border bg-white p-3 text-left ${oferta?.id === o.id ? 'border-tec ring-2 ring-tec-100' : 'border-linha'}`}
+            onClick={() => setEscolhida(String(o.id))}>
+            <strong>{o.curso} · {o.turma}</strong><span className="block text-sm">{o.campus} · {rotulo(o.turno)} · {rotulo(o.modalidade)}</span>
+            <span className="nota">{o.restantes} vaga(s) no momento da consulta. A vaga só é ocupada após a confirmação.</span>
+          </button>)}
+        </div>}
+      </section>}
+      {d.ofertas?.length !== 0 && <form className="mt-4 space-y-3 rounded-xl border border-linha bg-white p-5" onSubmit={(e) => { e.preventDefault(); void acao.executar(async () => {
+        if (d.ofertas && !oferta) throw new Error('Escolha uma turma antes de enviar.');
+        const r = await publico.inscrever(slug, { ...dados, curso_id: oferta?.curso_id ?? Number(dados.curso_id),
+          ...(oferta ? { turma_id: oferta.id } : {}), versao_consentimento: d.versao_consentimento, tempo_ms: Date.now() - inicio.current });
         const v = new URLSearchParams(location.search).get('v');
         if (v && r.portal) await publico.vincularVisita(r.portal, v).catch(() => undefined);
         setFim({ mensagem: r.mensagem, portal: r.portal }); }); }}>
         <Campo rotulo="Nome completo"><input className="campo" required minLength={3} maxLength={120} autoComplete="name" value={dados.nome} onChange={(e) => setDados({ ...dados, nome: e.target.value })} /></Campo>
         <Campo rotulo="E-mail"><input className="campo" type="email" required autoComplete="email" value={dados.email} onChange={(e) => setDados({ ...dados, email: e.target.value })} /></Campo>
         {d.pede_telefone && <Campo rotulo="Celular (opcional)"><input className="campo" inputMode="tel" autoComplete="tel" value={dados.telefone} onChange={(e) => setDados({ ...dados, telefone: e.target.value })} /></Campo>}
-        <Campo rotulo="Curso de interesse"><select className="campo" required value={dados.curso_id} onChange={(e) => setDados({ ...dados, curso_id: e.target.value })}>
-          <option value="">Selecione…</option>{d.cursos.map((c) => <option key={c.id} value={c.id}>{c.nome} · {rotulo(c.turno)} · {rotulo(c.modalidade)} · {c.campus}</option>)}</select></Campo>
+        {!d.ofertas && <Campo rotulo="Curso de interesse"><select className="campo" required value={dados.curso_id} onChange={(e) => setDados({ ...dados, curso_id: e.target.value })}>
+          <option value="">Selecione…</option>{d.cursos.map((c) => <option key={c.id} value={c.id}>{c.nome} · {rotulo(c.turno)} · {rotulo(c.modalidade)} · {c.campus}</option>)}</select></Campo>}
         {/* Campo-isca: invisível para pessoas; robôs costumam preencher. */}
         <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
           <label>Site<input tabIndex={-1} autoComplete="off" value={dados.site} onChange={(e) => setDados({ ...dados, site: e.target.value })} /></label></div>
@@ -69,8 +125,8 @@ export function FormularioPublico() {
           <p className="whitespace-pre-line">{d.texto_consentimento}</p>
           <label className="mt-2 flex items-start gap-2"><input type="checkbox" required checked={dados.aceite} onChange={(e) => setDados({ ...dados, aceite: e.target.checked })} />Li e aceito o termo acima.</label></fieldset>
         <Mensagem m={acao.mensagem} />
-        <button className="btn w-full sm:w-auto" disabled={acao.enviando}>Enviar inscrição</button>
-      </form>
+        <button className="btn w-full sm:w-auto" disabled={acao.enviando || (!!d.ofertas && !oferta)}>{d.ofertas ? 'Enviar candidatura' : 'Enviar inscrição'}</button>
+      </form>}
     </Moldura>
   );
 }
@@ -78,8 +134,13 @@ export function FormularioPublico() {
 // ---------------------------------------------------------------- portal do candidato (token no fragmento da URL, nunca enviado ao servidor web)
 export function Portal() {
   const token = typeof location !== 'undefined' ? location.hash.replace(/^#/, '') : '';
+  return <PortalDoCandidato key={token} token={token} />;
+}
+
+function PortalDoCandidato({ token }: { token: string }) {
   const [recarga, setRecarga] = useState(0);
-  const p = useCarregar(async () => { await publico.iniciar(); return publico.portal(token); }, [token, recarga]);
+  const p = useCarregar(async () => { if (!token) return null; await publico.iniciar(); return publico.portal(token); }, [token, recarga]);
+  const docs = useCarregar(() => p.dados ? publico.documentos(token) : Promise.resolve(null), [token, Boolean(p.dados), recarga]);
   const acao = useAcao();
   const fazer = (fn: () => Promise<string>) => acao.executar(async () => { const t = await fn(); setRecarga((n) => n + 1); return t; });
   useEffect(() => { document.title = 'Minha inscrição · Matrícula 360°'; }, []);
@@ -95,12 +156,14 @@ export function Portal() {
         {d.inscricoes.map((i) => (
           <div key={i.id} className="mb-2 rounded-lg border border-linha p-3 text-sm">
             <p className="font-semibold">{i.curso} · {rotulo(i.turno)} · {rotulo(i.modalidade)} · {i.coorte}</p>
+            {(i.turma || i.forma_ingresso) && <p className="nota">{[i.turma, i.forma_ingresso && rotulo(i.forma_ingresso)].filter(Boolean).join(' · ')}</p>}
             <p><Chip tipo={i.etapa === 'confirmado' ? 'ok' : ['perdido', 'cancelado'].includes(i.etapa) ? undefined : 'tec'}>{i.situacao}</Chip></p>
+            <p className="mt-2"><strong>Próximo passo:</strong> {proximoPassoIngresso(i, docs.dados?.find(x => x.oportunidade_id === i.id)?.checklist)}</p>
             {i.validacoes && <p className="mt-1 text-xs">Validações: {Object.entries(i.validacoes).map(([k, v]) => `${rotulo(k)} ${v ? '✓' : 'pendente'}`).join(' · ')}</p>}
             {i.proposta && <p className="mt-1 text-xs">Proposta: {moeda(i.proposta.valor_final_centavos)}/mês · {rotulo(i.proposta.status)} · válida até {new Date(i.proposta.validade).toLocaleDateString('pt-BR')}</p>}
           </div>))}
       </Secao>
-      <PortalDocumentos token={token} fazer={fazer} enviando={acao.enviando} recarga={recarga} />
+      <PortalDocumentos token={token} fazer={fazer} enviando={acao.enviando} docs={docs} />
       <PortalSeletivo token={token} fazer={fazer} enviando={acao.enviando} recarga={recarga} />
       <PortalAproveitamento token={token} recarga={recarga} />
       <PortalPesquisas token={token} fazer={fazer} enviando={acao.enviando} recarga={recarga} />
@@ -127,8 +190,10 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
 }
 type Fazer = (fn: () => Promise<string>) => Promise<void>;
 
-function PortalDocumentos({ token, fazer, enviando, recarga }: { token: string; fazer: Fazer; enviando: boolean; recarga: number }) {
-  const docs = useCarregar(() => publico.documentos(token), [token, recarga]);
+function PortalDocumentos({ token, fazer, enviando, docs }: {
+  token: string; fazer: Fazer; enviando: boolean; docs: { dados: Awaited<ReturnType<typeof publico.documentos>> | null; erro: Error | null };
+}) {
+  if (docs.erro) return <Secao titulo="Documentos"><p role="alert" className="text-erro">Não foi possível consultar o checklist agora. Atualize a página para tentar novamente.</p></Secao>;
   if (!docs.dados?.length) return null;
   return (
     <Secao titulo="Documentos">
@@ -204,12 +269,13 @@ function PortalAproveitamento({ token, recarga }: { token: string; recarga: numb
   return (
     <Secao titulo="Aproveitamento de estudos">
       {r.dados.map((x, i) => (
-        <div key={i} className="text-sm">
+        <div key={x.oportunidade_id ?? i} className="text-sm">
           <p className="font-medium">{x.curso}</p>
           {x.status !== 'concluida' ? <p className="text-suave">Em análise pela coordenação.</p> : (<>
             <p><strong>{x.carga_aproveitada} h</strong> aproveitadas · ingresso sugerido no {x.semestre_sugerido}º semestre</p>
             <ul className="mt-1 text-xs">{x.disciplinas?.map((d, j) => <li key={j}>{d.nome} → {d.equivalente ?? '—'} · {rotulo(d.situacao)} ({d.carga_aproveitada} h)</li>)}</ul>
-            {x.parecer && <p className="mt-1 text-xs">{x.parecer}</p>}</>)}
+            {x.parecer && <p className="mt-1 whitespace-pre-line text-xs">{x.parecer}</p>}
+            {x.plano_restante && <p className="mt-2 whitespace-pre-line text-sm"><strong>Percurso restante: </strong>{x.plano_restante}</p>}</>)}
         </div>))}
     </Secao>
   );

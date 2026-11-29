@@ -37,7 +37,7 @@ import { Matriculas } from './pages/Matriculas';
 import { Performance } from './pages/Performance';
 import { Permissoes } from './pages/Permissoes';
 import { Propostas } from './pages/Propostas';
-import { FormularioPublico, Portal } from './pages/Publico';
+import { FormularioPublico, Portal, VitrineIngressos } from './pages/Publico';
 import { Recuperacao } from './pages/Recuperacao';
 import { Relacionamento } from './pages/Relacionamento';
 
@@ -54,8 +54,8 @@ export function App() {
   }, [carregarEu]);
 
   // Área pública (formulário de captação e portal do candidato) não depende de login nem de rpc_me.
-  if (location.pathname.startsWith('/f/') || location.pathname === '/portal' || location.pathname === '/convite') {
-    return <Routes><Route path="/f/:slug" element={<FormularioPublico />} /><Route path="/portal" element={<Portal />} /><Route path="/convite" element={<Convite />} /></Routes>;
+  if (location.pathname.startsWith('/ingresso/') || location.pathname.startsWith('/f/') || location.pathname === '/portal' || location.pathname === '/convite') {
+    return <Routes><Route path="/ingresso/:slug" element={<VitrineIngressos />} /><Route path="/f/:slug" element={<FormularioPublico />} /><Route path="/portal" element={<Portal />} /><Route path="/convite" element={<Convite />} /></Routes>;
   }
   if (erroInicio) return <p role="alert" className="p-6 text-erro">{erroInicio}</p>;
   if (!pronto) return <div className="p-6"><Carregando /></div>;

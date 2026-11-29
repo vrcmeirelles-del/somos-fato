@@ -64,7 +64,8 @@ const chamar = (page, rpc, args) => page.evaluate(async ([nome, a]) => {
 async function ir(page, nome) {
   // Abaixo de 1024px o menu é uma gaveta: espera o botão existir e abre.
   if ((page.viewportSize()?.width ?? 1366) < 1024) await page.getByRole('button', { name: 'Abrir menu' }).click({ timeout: 15000 });
-  await page.getByRole('link', { name: nome, exact: true }).click();
+  const rotulo = nome === 'CRM de captação' ? /^(CRM de captação|Pipeline \(CRM\))$/ : nome;
+  await page.getByRole('link', { name: rotulo, exact: true }).click();
   await page.waitForLoadState('networkidle');
 }
 
@@ -90,7 +91,7 @@ try {
       const beta = await chamar(page, 'rpc_bi', { p_ies: 2, p_coorte: '2027.1' });
       registrar('gestor', disp, 'IDOR: BI da IES Beta recusado pelo banco', !beta.ok && beta.status === 404, `status ${beta.status}`);
       if (disp === 'desktop') {
-        await ir(page, 'Pipeline (CRM)');
+        await ir(page, 'CRM de captação');
         await page.waitForSelector('.cartao');
         await checar(page, 'gestor', disp, 'crm', erros);
         await page.locator('.coluna[aria-label="Inscrito"] .cartao').first().click();
@@ -133,7 +134,7 @@ try {
           registrar('gestor', disp, 'Governança: matriz de permissões e escopo com abrangência explícita',
             perm.includes('Alterar parâmetros do MAIM') && perm.includes('Instituição') && perm.includes('permitido'));
           await checar(page, 'gestor', disp, 'permissoes', erros);
-          await ir(page, 'Pipeline (CRM)');
+          await ir(page, 'CRM de captação');
           await page.waitForSelector('.cartao');
           const [arq] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), page.click('button:has-text("Exportar CSV")')]);
           const csv = readFileSync(await arq.path(), 'utf8');
@@ -252,7 +253,7 @@ try {
     // Comercial Alfa
     {
       const { ctx, page, erros } = await sessao(disp, 'comercial.alfa');
-      await ir(page, 'Pipeline (CRM)');
+      await ir(page, 'CRM de captação');
       await page.waitForSelector('.cartao');
       if (disp === 'desktop') {
         await page.click('summary:has-text("Nova oportunidade")');
@@ -314,7 +315,7 @@ try {
           await ir(page, 'Agenda comercial');
           await page.waitForSelector('text=retornar sobre a proposta (E2E)', { timeout: 15000 }).catch(() => null);
           registrar('comercial', disp, 'CRM: agenda comercial lista o agendamento', (await page.textContent('main')).includes('retornar sobre a proposta (E2E)'));
-          await ir(page, 'Pipeline (CRM)');
+          await ir(page, 'CRM de captação');
         } else {
           console.log('AVISO CRM avançado não verificado: banco sem a migração 10.');
           await page.click('#det-corpo button[aria-label="Fechar"]');
@@ -366,7 +367,7 @@ try {
       const { ctx, page, erros } = await sessao(disp, 'coord.alfa');
       await page.waitForSelector('.kpi');
       registrar('coordenador', disp, 'painel limitado ao curso autorizado', (await page.textContent('main')).includes('somente cursos autorizados'));
-      await ir(page, 'Pipeline (CRM)');
+      await ir(page, 'CRM de captação');
       await page.waitForSelector('.cartao');
       registrar('coordenador', disp, 'CRM sem Administração', (await page.locator('.cartao:has-text("Administração")').count()) === 0);
       await page.locator('.cartao').first().click();

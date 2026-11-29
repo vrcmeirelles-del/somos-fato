@@ -45,7 +45,7 @@ export function DetalheOportunidade({ id, aoFechar, aoMudar }: { id: number; aoF
         <Estado carregando={d.carregando && !d.dados} erro={d.erro} />
         {o && p && curso && d.dados && (
           <>
-            <p className="my-2"><Chip>{rotulo(o.etapa)}</Chip><Chip>{rotulo(o.forma_ingresso)}</Chip><Chip>versão {o.versao}</Chip><Chip>responsável: {o.responsavel ?? '—'}</Chip></p>
+            <p className="my-2"><Chip>{rotulo(o.etapa)}</Chip><Chip>{rotulo(o.forma_ingresso)}</Chip>{o.turma && <Chip>Turma: {o.turma}</Chip>}<Chip>versão {o.versao}</Chip><Chip>responsável: {o.responsavel ?? '—'}</Chip></p>
             <Mensagem m={acao.mensagem} />
             {m10 && <AlertaDuplicidade d={d.dados} />}
             {m10 && d.dados.score && <div className="mb-4"><PainelScore d={d.dados} /></div>}

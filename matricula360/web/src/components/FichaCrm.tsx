@@ -238,18 +238,19 @@ export function AproveitamentoNaFicha({ op, fazer, enviando }: { op: number; faz
   const [recarga, setRecarga] = useState(0);
   const r = useCarregar(() => api.aproveitamento(op).catch(() => null), [op, recarga]);
   const a = r.dados?.analise;
-  const [f, setF] = useState<{ inst: string; curso: string; disc: DisciplinaAproveitamento[]; parecer: string; sem: string } | null>(null);
+  const [f, setF] = useState<{ inst: string; curso: string; disc: DisciplinaAproveitamento[]; parecer: string; restante: string; sem: string } | null>(null);
   if (!r.dados?.aplicavel) return null;
-  const ed = f ?? { inst: a?.instituicao_origem ?? '', curso: a?.curso_origem ?? '', disc: a?.disciplinas ?? [], parecer: a?.parecer ?? '', sem: a?.semestre_sugerido ? String(a.semestre_sugerido) : '' };
+  const ed = f ?? { inst: a?.instituicao_origem ?? '', curso: a?.curso_origem ?? '', disc: a?.disciplinas ?? [], parecer: a?.parecer ?? '', restante: a?.plano_restante ?? '', sem: a?.semestre_sugerido ? String(a.semestre_sugerido) : '' };
   const setD = (i: number, x: Partial<DisciplinaAproveitamento>) => setF({ ...ed, disc: ed.disc.map((d, j) => (j === i ? { ...d, ...x } : d)) });
   const salvar = (concluir: boolean) => void fazer(async () => {
-    const res = await api.salvarAproveitamento(op, { instituicao_origem: ed.inst, curso_origem: ed.curso, disciplinas: ed.disc, parecer: ed.parecer, semestre_sugerido: ed.sem || null }, concluir);
+    const res = await api.salvarAproveitamento(op, { instituicao_origem: ed.inst, curso_origem: ed.curso, disciplinas: ed.disc, parecer: ed.parecer, plano_restante: ed.restante, semestre_sugerido: ed.sem || null }, concluir);
     setF(null); setRecarga((n) => n + 1); return concluir ? `Análise concluída: ${res.carga_aproveitada} h aproveitadas.` : `Rascunho salvo: ${res.carga_aproveitada} h aproveitadas até agora.`; });
   const editavel = r.dados.pode_analisar && a?.status !== 'concluida';
   return (
     <section aria-label="Aproveitamento de estudos" className="mt-4 rounded-xl border border-linha p-3">
       <H icone={ArrowRightLeft}>Aproveitamento de estudos</H>
       {a && <p className="nota mb-1">{rotulo(a.status)} · {a.carga_aproveitada} h aproveitadas{a.semestre_sugerido ? ` · ingresso sugerido no ${a.semestre_sugerido}º semestre` : ''}{a.analisado_por ? ` · ${a.analisado_por}` : ''}</p>}
+      {!editavel && a?.plano_restante && <p className="my-2 whitespace-pre-line text-sm"><strong>Percurso restante: </strong>{a.plano_restante}</p>}
       {!editavel ? (a ? <ul className="text-xs">{a.disciplinas.map((d, i) => <li key={i}>{d.nome} ({d.carga} h) → {d.equivalente ?? '—'} · {rotulo(d.situacao)} · {d.carga_aproveitada} h</li>)}</ul> : <p className="nota">Sem análise.</p>) : (
         <div className="space-y-2 text-sm">
           <div className="grid gap-2 sm:grid-cols-2">
@@ -270,6 +271,9 @@ export function AproveitamentoNaFicha({ op, fazer, enviando }: { op: number; faz
           <button className="btn btn-fantasma btn-peq" onClick={() => setF({ ...ed, disc: [...ed.disc, { nome: '', carga: 0, situacao: 'pendente', carga_aproveitada: 0 }] })}>+ Disciplina</button>
           <div className="grid gap-2 sm:grid-cols-4">
             <Campo rotulo="Parecer" className="sm:col-span-3"><textarea className="campo" value={ed.parecer} onChange={(e) => setF({ ...ed, parecer: e.target.value })} /></Campo>
+            <Campo rotulo="Percurso restante (no portal após concluir)" className="sm:col-span-4">
+              <textarea className="campo" maxLength={4000} placeholder="Disciplinas a cursar e sequência sugerida. Se não houver aproveitamento, indique o percurso regular." value={ed.restante} onChange={e=>setF({...ed,restante:e.target.value})} />
+            </Campo>
             <Campo rotulo="Semestre sugerido"><input className="campo" type="number" min={1} max={12} value={ed.sem} onChange={(e) => setF({ ...ed, sem: e.target.value })} /></Campo>
           </div>
           <div className="flex flex-wrap gap-2">

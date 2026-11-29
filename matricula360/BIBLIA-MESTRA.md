@@ -1,5 +1,29 @@
 # Matrícula 360° — Bíblia-Mestra cumulativa v0.2
 
+## Incremento de 29/11/2026 — Portal nativo de ingresso acadêmico
+
+**Estado:** código, migração incremental e aceite funcional local com dados sintéticos. Nenhuma aplicação no banco compartilhado, nenhuma publicação neste incremento. O Matrícula 360° permanece independente da Vértice e do funil de venda a IES.
+
+1. A gestão cria uma **turma de ingresso** com curso/turno/modalidade/campus do cadastro, nome, vagas e semestre. Liga a turma a um ou mais formulários do mesmo período. Fecha novas candidaturas sem invalidar as já abertas; a capacidade é compartilhada entre formulários.
+2. A **vitrine institucional**, ligada explicitamente pelo gestor, lista as ofertas de formulários orgânicos. O link de campanha vai diretamente ao seu formulário com turma pré-selecionada; a origem já configurada fica na oportunidade. Não atribuir visita orgânica a campanha. Formas e documentos são definidos por formulário e pelo checklist existente. Inicialmente configure transferência, ENEM, vestibular e segunda graduação conforme as regras da instituição.
+3. Um cadastro de pessoa pode acompanhar candidaturas a cursos distintos. Mantida a unicidade pessoa/curso/período: uma reapresentação da mesma pessoa para outra turma do mesmo curso e período não gera candidatura simultânea nem troca automaticamente a turma. A resposta repetida é neutra e não expõe o link pessoal; a equipe pode reemitir acesso pelo fluxo vigente após verificar a identidade.
+4. No portal pessoal, a pessoa vê turma, etapa, validações e a próxima ação (enviar, corrigir, aguardar Secretaria, Coordenação ou Financeiro). Na transferência de turma nativa, a Coordenação registra parecer e percurso restante. O rascunho não é exibido como decisão. O plano é preenchido pelo responsável após avaliar a matriz real; não é calculado automaticamente.
+5. O Comercial usa a fila e a ficha existentes, com a turma identificada. A confirmação exige as validações vigentes e documentos obrigatórios aprovados. Para nova transferência vinculada a turma, exige parecer e percurso restante concluídos. Só o ingresso confirmado ocupa vaga. O contador é atualizado atomicamente e o cancelamento devolve vaga e registra o evento de exportação.
+6. O painel de captação mostra etapa, capacidade e confirmados por campanha/turma. A exportação manual e auditada gera registros de confirmação e cancelamento com chave estável e sem contato pessoal. Não existe envio ao sistema acadêmico neste incremento: o próximo passo externo depende de destino autorizado, contrato de campos e política de retentativa. Nenhuma automação de WhatsApp ou e-mail é ativada.
+
+**Entrada de aceite:** em banco e publicação isolados, abrir vitrine de faculdade fictícia, seguir link de transferência de Direito, submeter e repetir a mesma candidatura, revisar documentos, concluir parecer da Coordenação, confirmar, checar uma única vaga ocupada e um ingresso no BI da campanha; conferir cancelamento. Exercitar os perfis reais, concorrência na última vaga, armazenamento e o domínio de homologação. Sem candidato real.
+
+
+## Incremento de 29/11/2026 — Fila operacional do CRM de captação
+
+Estado: código e testes locais; sem publicação nem homologação autenticada. Não altera o banco, o contrato da API, as etapas de ingresso ou as permissões existentes.
+
+- No CRM, o Comercial e os demais perfis autorizados alternam entre **Funil** e **Fila de captação**. A fila herda o recorte de instituição e os filtros existentes. Exibe etapa, curso, turno, período e forma de ingresso, origem e próxima tarefa quando conhecidas, e abre a ficha já existente. Não cria ficha, tarefa ou canal paralelo.
+- Triagem determinística: prazo vencido (SLA ou próxima tarefa), sem responsável, primeiro contato (etapa nova com ausência de interação confirmada), conferir validações (matrícula comercial), acompanhar. Exclui confirmados, perdidos e cancelados. Dentro da prioridade, ordena por vencimento quando conhecido. Sem IA, disparo de mensagens ou decisão de matrícula.
+- Cobertura: utiliza até 50 registros por etapa retornados pelo CRM. Exibe números carregados e totais declarados pelo servidor, com alerta para recorte parcial; não é uma fila global completa nem um BI oficial. Quando a API antiga omite dados de interação e de SLA, não os trata como zero.
+- Próximo aceite com dados fictícios e API homologada: comparar o recorte antes/depois com gestor e comercial, verificar acesso por IES/curso, prioridade, ficha, registro manual e separação entre matrícula comercial e ingresso oficial. Para expansão: oferta por campus, curso, turno, turma, modalidade e período; checklist por forma de ingresso; e conciliação de uma matrícula confirmada com sua campanha no BI, começando por transferência em Direito. Não presumir essas expansões concluídas.
+
+
 # Incremento v0.2 — Redesign e evolução funcional
 Data: 25/11/2026. Estado: especificação de desenvolvimento, não homologação.
 A seção histórica v0.1 abaixo permanece integralmente preservada. Os estados de implementação daquela versão são históricos; os estados atuais devem ser verificados no repositório e ambiente de homologação.

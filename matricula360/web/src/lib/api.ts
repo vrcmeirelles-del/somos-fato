@@ -1,5 +1,6 @@
 // Chamadas tipadas às RPCs. Cada função corresponde a uma RPC homologada no Supabase.
 import { criarCliente, type Cliente, type Config, ErroApi } from './supabase';
+import type { TurmaIngresso, IngressoExportavel, VitrineIngresso } from './tipos';
 import type {
   AcessosIes, Bi, Detalhe, Estrutura, Eu, EventoAuditoria, Fila, IesMaster, ItemOportunidade, Pagina, Pendencia, PropostaLista,
   ResultadoMaim, StatusProposta, Etapa, Dimensao, Canal, Papel, Central, ItemAgenda, Permissoes, Exportacao, Planejamento, RegistroConcorrencia, Campanhas, Funis, FunilOportunidade, VersaoFunil, Performance, Recuperacao, Recuperavel, Academia, Relacionamento, Formulario, SolicitacaoTitular, DocumentosOp, Evento, Seletivo, Comunicacao, FormularioPublico, PortalDados, ItemChecklist, PortalSeletivo, PortalMatricula, Bolsas, PortalBolsas, Rematricula, PortalRematricula, Casos, Campo, LeadCampo, Pesquisas, PortalPesquisa, CriterioBanca, Banca, Aproveitamento, DisciplinaAproveitamento, Conversas, Financeiro, Polos, Egressos, Automacoes, BiExecutivo, Implantacao, Convite, ConvitePublico, DadosAceite, CodigoAceite, ComprovanteAceite,
@@ -157,6 +158,16 @@ export const api = {
   criarIndicacao: (ies: number, dados: Record<string, unknown>) => c().rpc<{ codigo: string }>('rpc_criar_indicacao', { p_ies: ies, p_dados: dados }),
   indicacoes: (ies: number) => c().rpc<{ id: number; codigo: string; indicador_tipo: string; indicador_nome: string; leads: number }[]>('rpc_indicacoes', { p_ies: ies }),
   // P4: captação digital, portal, documentos, eventos, seletivo, matrícula online, comunicação e integrações
+  configVitrineIngresso: (ies: number, op?: { slug: string | null }) =>
+    c().rpc<{ slug: string | null }>('rpc_config_vitrine_ingresso', { p_ies: ies, p_atualizar: Boolean(op), p_slug: op?.slug ?? null }),
+  turmasIngresso: (ies: number, coorte: string) => c().rpc<TurmaIngresso[]>('rpc_turmas_ingresso', { p_ies: ies, p_coorte: coorte }),
+  salvarTurmaIngresso: (ies: number, dados: { curso: number; coorte: string; nome: string; vagas: number; id?: number; aberta?: boolean }) =>
+    c().rpc<number>('rpc_salvar_turma_ingresso', { p_ies: ies, p_curso: dados.curso, p_coorte: dados.coorte, p_nome: dados.nome,
+      p_vagas: dados.vagas, p_id: dados.id ?? null, p_aberta: dados.aberta ?? true }),
+  vincularTurmaFormulario: (ies: number, formulario: number, turma: number) =>
+    c().rpc<null>('rpc_vincular_oferta_ingresso', { p_ies: ies, p_formulario: formulario, p_turma: turma }),
+  exportarIngressosTurmas: (ies: number, coorte: string) =>
+    c().rpc<IngressoExportavel[]>('rpc_exportar_ingressos_turmas', { p_ies: ies, p_coorte: coorte }),
   formularios: (ies: number) => c().rpc<Formulario[]>('rpc_formularios', { p_ies: ies }),
   salvarFormulario: (ies: number, dados: Record<string, unknown>, id?: number) => c().rpc<{ id: number }>('rpc_salvar_formulario', { p_ies: ies, p_dados: dados, p_id: id ?? null }),
   vincularEventoFormulario: (form: number, evento: number | null) => c().rpc('rpc_vincular_evento_formulario', { p_formulario: form, p_evento: evento }),
@@ -268,6 +279,7 @@ export const api = {
 // Área pública (sem login): formulário de captação e portal do candidato.
 export const publico = {
   iniciar,
+  vitrineIngresso: (slug: string) => c().rpcPublico<VitrineIngresso>('rpc_publico_vitrine_ingresso', { p_slug: slug }),
   formulario: (slug: string) => c().rpcPublico<FormularioPublico>('rpc_publico_formulario', { p_slug: slug }),
   inscrever: (slug: string, dados: Record<string, unknown>) => c().rpcPublico<{ status: string; mensagem: string; portal?: string }>('rpc_publico_inscrever', { p_slug: slug, p_dados: dados }),
   portal: (t: string) => c().rpcPublico<PortalDados>('rpc_publico_portal', { p_token: t }),
@@ -290,7 +302,7 @@ export const publico = {
   pesquisas: (t: string) => c().rpcPublico<PortalPesquisa[]>('rpc_publico_portal_pesquisas', { p_token: t }),
   responderPesquisa: (t: string, pesquisa: number, op: number, respostas: Record<string, string>) =>
     c().rpcPublico<{ mensagem: string }>('rpc_publico_responder_pesquisa', { p_token: t, p_pesquisa: pesquisa, p_op: op, p_respostas: respostas }),
-  aproveitamento: (t: string) => c().rpcPublico<{ curso: string; status: string; carga_aproveitada: number | null; semestre_sugerido: number | null; disciplinas: DisciplinaAproveitamento[] | null; parecer: string | null }[]>('rpc_publico_portal_aproveitamento', { p_token: t }),
+  aproveitamento: (t: string) => c().rpcPublico<{ curso: string; status: string; carga_aproveitada: number | null; semestre_sugerido: number | null; disciplinas: DisciplinaAproveitamento[] | null; parecer: string | null; plano_restante?: string | null; oportunidade_id?: number }[]>('rpc_publico_portal_aproveitamento', { p_token: t }),
   convite: (codigo: string) => c().rpcPublico<ConvitePublico>('rpc_publico_convite', { p_codigo: codigo }),
   codigoAceite: (t: string, op: number) => c().rpcPublico<CodigoAceite>('rpc_publico_codigo_aceite', { p_token: t, p_op: op }),
   aceitar: (t: string, op: number, dados: DadosAceite) =>

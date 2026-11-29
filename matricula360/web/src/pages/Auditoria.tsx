@@ -94,6 +94,10 @@ export function descreverEvento(e: Pick<EventoAuditoria, 'acao' | 'dados' | 'ent
     case 'embaixador.salvar': return `Embaixador(a) ${rotulo(s('status')).toLowerCase()}.`;
     case 'indicacao.criar': return 'Código de indicação criado.';
     // Captação pública, portal e titulares (migração 18)
+    case 'turma_ingresso.salvar': return 'Turma e capacidade de ingresso salvas.';
+    case 'turma_ingresso.vincular': return 'Turma vinculada a um formulário de ingresso.';
+    case 'turma_ingresso.exportar': return 'Registros de ingresso por turma exportados.';
+    case 'turma_ingresso.vitrine': return 'Publicação da vitrine de ingresso atualizada.';
     case 'formulario.salvar': return 'Formulário público de captação salvo.';
     case 'formulario.evento': return 'Formulário vinculado a evento.';
     case 'portal.gerar_acesso': return `Link do portal gerado para envio manual (válido por ${s('validade_dias')} dias).`;

@@ -1,5 +1,6 @@
 import { CalendarDays, ClipboardList, ExternalLink, Link2 } from 'lucide-react';
 import { useState } from 'react';
+import { TurmasIngresso } from '../components/TurmasIngresso';
 import { useSessao } from '../components/Layout';
 import { Aviso, Campo, Cartao, Chip, Detalhes, Estado, Mensagem, Titulo, Vazio } from '../components/ui';
 import { api } from '../lib/api';
@@ -12,30 +13,40 @@ const semMig = (e: Error | null, n: number) => (e as ErroApi | null)?.codigo ===
 
 // Formulários públicos de captação (L1).
 export function Formularios() {
+  const { ies } = useSessao();
+  return <FormulariosDaIes key={ies} />;
+}
+
+function FormulariosDaIes() {
   const { ies, estrutura } = useSessao();
   const [recarga, setRecarga] = useState(0);
   const f = useCarregar(() => api.formularios(ies!), [ies, recarga]);
   const ev = useCarregar(() => api.eventos(ies!).catch(() => []), [ies, recarga]);
   const acao = useAcao();
   const fazer = (fn: () => Promise<string>) => acao.executar(async () => { const t = await fn(); setRecarga((n) => n + 1); return t; });
-  const vazio = { slug: '', titulo: '', descricao: '', coorte: estrutura?.coortes[0] ?? '', forma_ingresso: 'vestibular', cursos: [] as number[],
+  const vazio = { slug: '', titulo: '', descricao: '', coorte: estrutura?.coortes[0] ?? '', forma_ingresso: 'vestibular', campanha_id: '', cursos: [] as number[],
     texto_consentimento: 'Autorizo a instituição a usar meus dados de contato para falar sobre o processo seletivo e os cursos de meu interesse, conforme a LGPD. Posso revogar este consentimento a qualquer momento pelo meu link pessoal.', pede_telefone: true };
   const [n, setN] = useState(vazio);
+  const campanhas = useCarregar(() => ies && /^\d{4}\.[12]$/.test(n.coorte) ? api.campanhas(ies,n.coorte) : Promise.resolve(null), [ies,n.coorte]);
   return (
     <>
-      <Titulo titulo="Formulários de captação" subtitulo="Páginas públicas em que o candidato se inscreve sozinho, com consentimento LGPD versionado e atribuição de campanha." />
+      <Titulo titulo="Portal de ingresso e captação" subtitulo="Páginas públicas em que o candidato se inscreve sozinho, com consentimento LGPD versionado e atribuição de campanha." />
       {semMig(f.erro, 18) ?? <Estado carregando={f.carregando && !f.dados} erro={f.erro} />}
       <Mensagem m={acao.mensagem} />
       {f.dados && (
         <div className="space-y-4">
+          <TurmasIngresso formularios={f.dados} versao={recarga} />
           <Aviso>Proteção sem serviço externo: campo-isca, tempo mínimo de preenchimento e limites por origem, formulário e e-mail. A resposta não revela se a pessoa já tem cadastro; o link do portal só é mostrado em cadastro novo.</Aviso>
           <Detalhes titulo="Novo formulário">
             <form className="grid gap-2 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); void fazer(async () => { await api.salvarFormulario(ies!, n); setN(vazio); return 'Formulário publicado.'; }); }}>
               <Campo rotulo="Título"><input className="campo" required minLength={3} value={n.titulo} onChange={(e) => setN({ ...n, titulo: e.target.value })} /></Campo>
               <Campo rotulo="Endereço (/f/...)"><input className="campo" required pattern="[a-z0-9][a-z0-9\-]{3,60}" value={n.slug} onChange={(e) => setN({ ...n, slug: e.target.value.toLowerCase() })} /></Campo>
-              <Campo rotulo="Coorte"><input className="campo" required pattern="\d{4}\.[12]" value={n.coorte} onChange={(e) => setN({ ...n, coorte: e.target.value })} /></Campo>
+              <Campo rotulo="Coorte"><input className="campo" required pattern="\d{4}\.[12]" value={n.coorte} onChange={(e) => setN({ ...n, coorte: e.target.value, campanha_id: '' })} /></Campo>
               <Campo rotulo="Forma de ingresso"><select className="campo" value={n.forma_ingresso} onChange={(e) => setN({ ...n, forma_ingresso: e.target.value })}>
                 {estrutura?.formas_ingresso.map((x) => <option key={x} value={x}>{rotulo(x)}</option>)}</select></Campo>
+              <Campo rotulo="Campanha (opcional)"><select className="campo" value={n.campanha_id} disabled={campanhas.carregando || !!campanhas.erro} onChange={e => setN({ ...n, campanha_id: e.target.value })}>
+                <option value="">Sem campanha</option>{(campanhas.dados?.coorte === n.coorte ? campanhas.dados.campanhas : []).map(c => <option key={c.id} value={c.id}>{c.nome} · {rotulo(c.status)}</option>)}
+              </select></Campo>
               <Campo rotulo="Descrição" className="sm:col-span-2"><input className="campo" value={n.descricao} onChange={(e) => setN({ ...n, descricao: e.target.value })} /></Campo>
               <fieldset className="sm:col-span-3 flex flex-wrap gap-x-3 text-sm"><legend className="text-xs font-medium text-suave">Cursos oferecidos</legend>
                 {estrutura?.cursos.map((c) => <label key={c.id} className="flex items-center gap-1"><input type="checkbox" checked={n.cursos.includes(c.id)}

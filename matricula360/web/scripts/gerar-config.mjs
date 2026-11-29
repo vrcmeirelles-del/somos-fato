@@ -4,6 +4,18 @@ import { writeFileSync } from 'node:fs';
 
 const url = process.env.M360_SUPABASE_URL;
 const chave = process.env.M360_SUPABASE_CHAVE_PUBLICAVEL;
+// Trava do ramo de homologação: a publicação compartilhada não pode receber este build.
+const publicar = process.env.RENDER === 'true' || process.env.M360_AMBIENTE === 'homologacao-isolada';
+if (publicar) {
+  const referencia = process.env.M360_SUPABASE_REF_ISOLADO ?? '';
+  const refPrincipal = 'jbimijcvvekomovodfze';
+  if (process.env.M360_AMBIENTE !== 'homologacao-isolada' ||
+      !/^[a-z0-9]{20}$/.test(referencia) || referencia === refPrincipal ||
+      url !== `https://${referencia}.supabase.co`) {
+    console.error('Homologação bloqueada: configure a referência do projeto separado e sua URL. O banco principal não é permitido neste ramo.');
+    process.exit(1);
+  }
+}
 if (!url && !chave) {
   console.log('config.json não gerado (sem M360_SUPABASE_URL/M360_SUPABASE_CHAVE_PUBLICAVEL): uso local.');
   process.exit(0);

@@ -28,7 +28,7 @@ export interface Bi { coorte: string; agrupar: string; cobertura: 'ies' | 'curso
 export interface ItemOportunidade {
   id: number; etapa: Etapa; versao: number; coorte: string; curso_id: number; curso: string; turno: string; forma_ingresso: string;
   responsavel: string | null; nome: string; email: string | null; telefone: string | null; dados_mascarados: boolean;
-  origem?: string; ultima_interacao_em?: string | null; proxima_tarefa_em?: string | null; sla_atrasado?: boolean; score?: number | null;
+  turma?: string | null; origem?: string; ultima_interacao_em?: string | null; proxima_tarefa_em?: string | null; sla_atrasado?: boolean; score?: number | null;
 }
 export interface ItemAgenda { id: number; tipo: string; quando: string; descricao: string | null; canal: Canal | null; oportunidade_id: number;
   nome: string; curso: string; etapa: Etapa; responsavel: string | null; atrasada: boolean }
@@ -41,7 +41,7 @@ export interface Fila { tarefas: Tarefa[]; envio_externo: 'desativado' }
 
 export interface Detalhe {
   oportunidade: {
-    id: number; etapa: Etapa; versao: number; coorte: string; forma_ingresso: string; responsavel: string | null; motivo_perda: string | null;
+    id: number; etapa: Etapa; versao: number; coorte: string; forma_ingresso: string; turma?: string | null; responsavel: string | null; motivo_perda: string | null;
     val_documental: boolean; val_financeira: boolean; val_academica: boolean;
   };
   curso: Curso;
@@ -188,11 +188,17 @@ export interface Relacionamento { coorte: string; regra: string; pode_registrar:
 // P4 (migrações 18–21)
 export interface Formulario { id: number; slug: string; titulo: string; descricao: string | null; cursos: number[]; coorte: string; forma_ingresso: string; campanha_id: number | null;
   texto_consentimento: string; versao_consentimento: number; pede_telefone: boolean; ativo: boolean; resultados: Record<string, number> | null }
-export interface FormularioPublico { titulo: string; descricao: string | null; instituicao: string; pede_telefone: boolean; texto_consentimento: string; versao_consentimento: number;
+export interface OfertaPublica { id: number; curso_id: number; curso: string; turno: string; modalidade: string; campus: string; turma: string; restantes: number }
+export interface VitrineIngresso { instituicao: string; ofertas: (Omit<OfertaPublica, 'curso_id'> & { coorte: string; forma_ingresso: string; formulario: string })[] }
+export interface TurmaIngresso { id: number; curso_id: number; curso: string; turno: string; modalidade: string; campus: string; nome: string; coorte: string;
+  vagas: number; ocupadas: number; aberta: boolean; formularios: number[]; etapas: Partial<Record<Etapa, number>>;
+  campanhas: { id: number | null; nome: string; confirmados: number }[] }
+export interface IngressoExportavel { chave: string; turma_id: number; curso_id: number; periodo: string; confirmado_em: string; cancelado_em: string | null }
+export interface FormularioPublico { coorte?: string; forma_ingresso?: string; ofertas?: OfertaPublica[] | null; titulo: string; descricao: string | null; instituicao: string; pede_telefone: boolean; texto_consentimento: string; versao_consentimento: number;
   cursos: { id: number; nome: string; turno: string; modalidade: string; campus: string }[] }
 export interface PortalDados { nome: string; email: string | null; telefone: string | null; instituicao: string; optout: Record<'email' | 'whatsapp' | 'telefone', boolean>;
   consentimento: { versao: number | null; em: string | null; base_legal: string };
-  inscricoes: { id: number; curso: string; turno: string; modalidade: string; coorte: string; situacao: string; etapa: string; validacoes: Record<string, boolean> | null;
+  inscricoes: { id: number; curso: string; turno: string; modalidade: string; coorte: string; situacao: string; etapa: string; turma?: string | null; forma_ingresso?: string; validacoes: Record<string, boolean> | null;
     proposta: { valor_final_centavos: number; validade: string; status: string } | null }[];
   solicitacoes: { tipo: string; status: string; resposta: string | null; criado_em: string }[] }
 export interface ItemChecklist { tipo: string; descricao: string; obrigatorio: boolean;
@@ -283,7 +289,7 @@ export interface Banca { rubrica: CriterioBanca[] | null; ja_avaliei: boolean;
   avaliacoes: { avaliador: string; notas: Record<string, number>; nota_final: number; parecer: string; em: string }[] | null }
 export interface DisciplinaAproveitamento { nome: string; carga: number; nota?: string | null; equivalente?: string | null; situacao: string; carga_aproveitada: number }
 export interface Aproveitamento { aplicavel: boolean; pode_analisar: boolean;
-  analise: { instituicao_origem: string; curso_origem: string; disciplinas: DisciplinaAproveitamento[]; status: string; carga_aproveitada: number; semestre_sugerido: number | null;
+  analise: { instituicao_origem: string; curso_origem: string; disciplinas: DisciplinaAproveitamento[]; status: string; carga_aproveitada: number; semestre_sugerido: number | null; plano_restante?: string | null;
     parecer: string | null; analisado_por: string | null; concluida_em: string | null } | null }
 
 // Onda C (migração 30)
