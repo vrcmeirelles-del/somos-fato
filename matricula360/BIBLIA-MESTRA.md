@@ -1,5 +1,15 @@
 # Matrícula 360° — Bíblia-Mestra cumulativa v0.2
 
+## Incremento de 29/11/2026 — Fila operacional do CRM de captação
+
+Estado: código e testes locais; sem publicação nem homologação autenticada. Não altera o banco, o contrato da API, as etapas de ingresso ou as permissões existentes.
+
+- No CRM, o Comercial e os demais perfis autorizados alternam entre **Funil** e **Fila de captação**. A fila herda o recorte de instituição e os filtros existentes. Exibe etapa, curso, turno, período e forma de ingresso, origem e próxima tarefa quando conhecidas, e abre a ficha já existente. Não cria ficha, tarefa ou canal paralelo.
+- Triagem determinística: prazo vencido (SLA ou próxima tarefa), sem responsável, primeiro contato (etapa nova com ausência de interação confirmada), conferir validações (matrícula comercial), acompanhar. Exclui confirmados, perdidos e cancelados. Dentro da prioridade, ordena por vencimento quando conhecido. Sem IA, disparo de mensagens ou decisão de matrícula.
+- Cobertura: utiliza até 50 registros por etapa retornados pelo CRM. Exibe números carregados e totais declarados pelo servidor, com alerta para recorte parcial; não é uma fila global completa nem um BI oficial. Quando a API antiga omite dados de interação e de SLA, não os trata como zero.
+- Próximo aceite com dados fictícios e API homologada: comparar o recorte antes/depois com gestor e comercial, verificar acesso por IES/curso, prioridade, ficha, registro manual e separação entre matrícula comercial e ingresso oficial. Para expansão: oferta por campus, curso, turno, turma, modalidade e período; checklist por forma de ingresso; e conciliação de uma matrícula confirmada com sua campanha no BI, começando por transferência em Direito. Não presumir essas expansões concluídas.
+
+
 # Incremento v0.2 — Redesign e evolução funcional
 Data: 25/11/2026. Estado: especificação de desenvolvimento, não homologação.
 A seção histórica v0.1 abaixo permanece integralmente preservada. Os estados de implementação daquela versão são históricos; os estados atuais devem ser verificados no repositório e ambiente de homologação.

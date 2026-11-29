@@ -1,5 +1,6 @@
 import { AlarmClock, Download, GripVertical, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { FilaCaptacaoCrm } from '../components/FilaCaptacaoCrm';
 import { useSessao } from '../components/Layout';
 import { Campo, Chip, Detalhes, Estado, Mensagem, Titulo, Vazio } from '../components/ui';
 import { api, temCrmAvancado } from '../lib/api';
@@ -11,8 +12,16 @@ import type { Etapa, ItemOportunidade, Pagina } from '../lib/tipos';
 
 interface Arrasto { id: number; versao: number; de: Etapa; nome: string }
 
-export function Crm({ abrirDetalhe, versao }: { abrirDetalhe: (id: number) => void; versao: number }) {
+type PropsCrm = { abrirDetalhe: (id: number) => void; versao: number };
+
+export function Crm(props: PropsCrm) {
+  const { ies } = useSessao();
+  return <CrmDaIes key={ies} {...props} />;
+}
+
+function CrmDaIes({ abrirDetalhe, versao }: PropsCrm) {
   const { ies, estrutura, tem } = useSessao();
+  const [vista, setVista] = useState<'funil' | 'fila'>('funil');
   const [coorte, setCoorte] = useState('');
   const [curso, setCurso] = useState('');
   const [forma, setForma] = useState('');
@@ -24,7 +33,7 @@ export function Crm({ abrirDetalhe, versao }: { abrirDetalhe: (id: number) => vo
   const avancado = useCarregar(() => (ies ? temCrmAvancado(ies) : Promise.resolve(false)), [ies]);
   const m10 = avancado.dados === true;
   const colunas = useCarregar(async () => {
-    const etapas = estrutura?.etapas ?? [];
+    const etapas = ies ? estrutura?.etapas ?? [] : [];
     const f = { coorte: coorte || undefined, curso: curso ? Number(curso) : undefined, porPagina: 50,
       ...(m10 ? { busca: termo || undefined, forma: forma || undefined, somenteMeus: meus, slaAtrasado: sla } : {}) };
     const r = await Promise.all(etapas.map((e) => api.oportunidades(ies!, { ...f, etapa: e })));
@@ -55,7 +64,7 @@ export function Crm({ abrirDetalhe, versao }: { abrirDetalhe: (id: number) => vo
 
   return (
     <>
-      <Titulo titulo="Pipeline (CRM)" subtitulo={podeMover ? 'Arraste o cartão entre etapas ou abra a ficha. Toda transição é validada no servidor.' : 'Oportunidades por etapa do funil.'}
+      <Titulo titulo="CRM de captação de alunos" subtitulo={podeMover ? 'Arraste o cartão entre etapas ou abra a ficha. Toda transição é validada no servidor.' : 'Oportunidades por etapa do funil.'}
         acao={tem('gestor', 'reitoria', 'coordenador') ? <BotaoExportar coorte={coorte} curso={curso} aoResultado={acao.setMensagem} /> : undefined} />
       {podeMover && <><NovaOportunidade aoCriar={recarregar} /><Importar aoImportar={recarregar} /></>}
       <div className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-linha bg-white p-3 shadow-cartao" role="group" aria-label="Busca e filtros do CRM">
@@ -66,9 +75,9 @@ export function Crm({ abrirDetalhe, versao }: { abrirDetalhe: (id: number) => vo
             <button className="btn btn-sec" type="submit" aria-label="Buscar"><Search className="h-4 w-4" aria-hidden /></button>
           </form>
         )}
-        <label className="flex flex-col gap-1 text-xs font-medium text-suave">Coorte
-          <select className="campo" aria-label="Coorte" value={coorte} onChange={(e) => setCoorte(e.target.value)}>
-            <option value="">Todas as coortes</option>{estrutura?.coortes.map((c) => <option key={c}>{c}</option>)}
+        <label className="flex flex-col gap-1 text-xs font-medium text-suave">Período de ingresso
+          <select className="campo" aria-label="Período de ingresso" value={coorte} onChange={(e) => setCoorte(e.target.value)}>
+            <option value="">Todos os períodos</option>{estrutura?.coortes.map((c) => <option key={c}>{c}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs font-medium text-suave">Curso
@@ -90,8 +99,15 @@ export function Crm({ abrirDetalhe, versao }: { abrirDetalhe: (id: number) => vo
       </div>
       <Mensagem m={acao.mensagem} />
       <Estado carregando={colunas.carregando && !colunas.dados} erro={colunas.erro} />
-      {colunas.dados && filtrosAtivos && colunas.dados.every(([, p]) => p.total === 0) && <Vazio texto="Nenhuma oportunidade com estes filtros." detalhe="Ajuste a busca ou limpe os filtros." />}
-      <div role="list" className="grid auto-cols-[minmax(230px,1fr)] grid-flow-col gap-2.5 overflow-x-auto pb-2">
+      {vista === 'funil' && colunas.dados && filtrosAtivos && colunas.dados.every(([, p]) => p.total === 0) && <Vazio texto="Nenhuma oportunidade com estes filtros." detalhe="Ajuste a busca ou limpe os filtros." />}
+      <div className="mb-3 flex gap-2" role="group" aria-label="Visualização da captação">
+        <button type="button" className={`btn ${vista === 'funil' ? '' : 'btn-sec'}`} aria-pressed={vista === 'funil'} onClick={() => setVista('funil')}>Funil</button>
+        <button type="button" className={`btn ${vista === 'fila' ? '' : 'btn-sec'}`} aria-pressed={vista === 'fila'} onClick={() => setVista('fila')}>Fila de captação</button>
+      </div>
+      {vista === 'fila' && !colunas.carregando && !colunas.erro && colunas.dados &&
+        <FilaCaptacaoCrm colunas={colunas.dados} abrir={abrirDetalhe} agora={Date.now()} />}
+      {vista === 'fila' && colunas.carregando && colunas.dados && <p className="nota" role="status">Atualizando fila…</p>}
+      {vista === 'funil' && <div role="list" className="grid auto-cols-[minmax(230px,1fr)] grid-flow-col gap-2.5 overflow-x-auto pb-2">
         {colunas.dados?.map(([etapa, pag]) => {
           const aceitaAgora = () => { const a = arrastoRef.current; return podeMover && a != null && a.de !== etapa && ETAPAS_ARRASTAVEIS.includes(etapa); };
           const aceita = arrasto != null && aceitaAgora();
@@ -109,7 +125,7 @@ export function Crm({ abrirDetalhe, versao }: { abrirDetalhe: (id: number) => vo
             </section>
           );
         })}
-      </div>
+      </div>}
       {perda && <MotivoPerda nome={perda.nome} aoCancelar={() => setPerda(null)} aoConfirmar={(m) => { const a = perda; setPerda(null); void mover(a, 'perdido', m); }} />}
     </>
   );
