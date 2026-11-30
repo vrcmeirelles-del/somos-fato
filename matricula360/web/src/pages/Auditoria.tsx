@@ -12,6 +12,9 @@ import type { EventoAuditoria } from '../lib/tipos';
 export function descreverEvento(e: Pick<EventoAuditoria, 'acao' | 'dados' | 'entidade' | 'entidade_id'>): string {
   const d = e.dados as Record<string, unknown>;
   const s = (k: string) => (d[k] == null ? '' : String(d[k]));
+  const estudos: Record<string,string> = { abrir:'Protocolo de aproveitamento aberto',triagem:'Conferência documental registrada',rascunho:'Análise curricular salva em rascunho',decidir:'Parecer e período confirmados pela coordenação',enquadrar:'Enquadramento financeiro documentado',classificar:'Tempestividade conferida',autorizar:'Lançamento autorizado pela Pró-Reitoria',lancar:'Comprovante de lançamento registrado pela Secretaria',comunicar:'Comunicação manual ao candidato registrada',reabrir:'Parecer reaberto para retificação',autoridade:'Designação de autoridade institucional registrada' };
+  const estudo = e.acao.startsWith('aproveitamento.') ? estudos[e.acao.slice('aproveitamento.'.length)] : undefined;
+  if (estudo) return `${estudo}${s('versao') ? ` — versão ${s('versao')}` : ''}.`;
   switch (e.acao) {
     case 'oportunidade.criar': return `Oportunidade #${e.entidade_id} criada (${rotulo(s('forma_ingresso'))}, coorte ${s('coorte')}, origem: ${s('origem')}).`;
     case 'oportunidade.etapa': return `Oportunidade #${e.entidade_id} movida de ${rotulo(s('de'))} para ${rotulo(s('para'))}${s('motivo') ? ` — motivo: ${s('motivo')}` : ''}.`;

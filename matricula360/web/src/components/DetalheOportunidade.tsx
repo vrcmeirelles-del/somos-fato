@@ -1,10 +1,11 @@
+import { AproveitamentoNaFicha } from './AproveitamentoEstudos';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { dataHora, moeda, rotulo } from '../lib/formato';
 import { useAcao, useCarregar } from '../lib/hooks';
 import type { Canal, Dimensao } from '../lib/tipos';
 import { useSessao } from './Layout';
-import { AcoesCandidato, AceiteNaFicha, AproveitamentoNaFicha, BolsasNaFicha, CasosNaFicha, AlertaDuplicidade, DocumentosNaFicha, FunilNaFicha, LinhaDoTempo, PainelScore, Reatribuir, Relacionamento } from './FichaCrm';
+import { AcoesCandidato, AceiteNaFicha, BolsasNaFicha, CasosNaFicha, AlertaDuplicidade, DocumentosNaFicha, FunilNaFicha, LinhaDoTempo, PainelScore, Reatribuir, Relacionamento } from './FichaCrm';
 import { Campo, Chip, Estado, Mensagem } from './ui';
 
 const CANAIS: Canal[] = ['email', 'whatsapp', 'telefone'];

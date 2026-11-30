@@ -285,6 +285,12 @@ Para gestor e reitoria com abrangência da instituição. Mostra o consolidado d
 
 ---
 
+## 13.10 Triagem e aproveitamento de estudos — 30/11/2026
+
+Estado: implementação em branch de trabalho, sem migração remota ou publicação. A seção da ficha do CRM foi ampliada com protocolo, pendências, decisão e período confirmados pela coordenação, enquadramento financeiro separado, designação formal de autoridades, autorização para intempestivos e comprovante de lançamento. Revisões preservam snapshots e invalidam a autorização anterior. Comunicação manual, sem envio externo. Prazo, conversão de carga em período e preço não são calculados automaticamente. Os critérios institucionais da UNITOP 2027/1 permanecem sujeitos à validação competente.
+
+Migração 37 e testes 119. Evidências, limites e sequência de liberação: `docs/APROVEITAMENTO-2027.md`. Não confundir testes locais com homologação remota.
+
 # Anexo histórico — v0.1 integral
 
 # Matrícula 360° — Bíblia-Mestra v0.1
