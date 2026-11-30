@@ -1,3 +1,4 @@
+import { SITUACOES_ESTUDO } from '../lib/aproveitamento';
 import { CheckCircle2, Download, FileUp, GraduationCap, Loader2, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
@@ -199,15 +200,20 @@ function PortalSeletivo({ token, fazer, enviando, recarga }: { token: string; fa
 }
 
 function PortalAproveitamento({ token, recarga }: { token: string; recarga: number }) {
-  const r = useCarregar(() => publico.aproveitamento(token).catch(() => []), [token, recarga]);
+  const r = useCarregar(() => publico.aproveitamento(token), [token, recarga]);
+  if (r.erro) return <Secao titulo="Aproveitamento de estudos"><Mensagem m={{tipo: 'erro', texto: 'Não foi possível consultar o aproveitamento. Tente novamente.'}} /></Secao>;
   if (!r.dados?.length) return null;
   return (
     <Secao titulo="Aproveitamento de estudos">
       {r.dados.map((x, i) => (
         <div key={i} className="text-sm">
           <p className="font-medium">{x.curso}</p>
+          {x.fluxo && <><p>{SITUACOES_ESTUDO[x.fluxo.status]??x.fluxo.status}</p>
+            {x.fluxo.pendencias.filter(v=>v.situacao!=='conferida').map((v,j)=><p key={j} className="text-xs">Pendência: {v.item} — {v.motivo}</p>)}
+            {x.fluxo.limite_documental&&<p className="text-xs">Data documental informada pela instituição: {x.fluxo.limite_documental}</p>}
+            <p className="text-xs">Enquadramento financeiro: {x.fluxo.enquadramento_financeiro||'aguardando validação pela área responsável'}.</p></>}
           {x.status !== 'concluida' ? <p className="text-suave">Em análise pela coordenação.</p> : (<>
-            <p><strong>{x.carga_aproveitada} h</strong> aproveitadas · ingresso sugerido no {x.semestre_sugerido}º semestre</p>
+            <p><strong>{x.carga_aproveitada} h</strong> aproveitadas · {x.fluxo ? `período confirmado pela coordenação: ${x.fluxo.periodo_confirmado}º` : `ingresso sugerido no ${x.semestre_sugerido}º semestre`}</p>
             <ul className="mt-1 text-xs">{x.disciplinas?.map((d, j) => <li key={j}>{d.nome} → {d.equivalente ?? '—'} · {rotulo(d.situacao)} ({d.carga_aproveitada} h)</li>)}</ul>
             {x.parecer && <p className="mt-1 text-xs">{x.parecer}</p>}</>)}
         </div>))}
