@@ -4,12 +4,13 @@ import { useParams } from 'react-router-dom';
 import { Campo, Chip, Mensagem } from '../components/ui';
 import { publico } from '../lib/api';
 import { lerBase64 } from '../lib/arquivo';
+import { consultarCep, formatarCep, soDigitosCep } from '../lib/cep';
 import { prepararArquivo } from '../lib/imagem';
 import { moeda, rotulo } from '../lib/formato';
 import { useAcao, useCarregar } from '../lib/hooks';
 import { TextoContrato } from '../components/TextoContrato';
 import { baixarTexto, comprovanteHtml, nomeComprovante } from '../lib/contrato';
-import type { CodigoAceite, FormularioPublico as TForm, PortalDados, PortalMatricula, PortalRematricula } from '../lib/tipos';
+import type { CodigoAceite, FormularioPublico as TForm, PortalCadastro, PortalDados, PortalMatricula, PortalRematricula } from '../lib/tipos';
 
 // Moldura das páginas públicas: sem menu interno, sem dados da equipe.
 function Moldura({ instituicao, children }: { instituicao?: string; children: ReactNode }) {
@@ -81,6 +82,7 @@ export function Portal() {
   const token = typeof location !== 'undefined' ? location.hash.replace(/^#/, '') : '';
   const [recarga, setRecarga] = useState(0);
   const p = useCarregar(async () => { await publico.iniciar(); return publico.portal(token); }, [token, recarga]);
+  const cad = useCarregar(async () => { await publico.iniciar(); return publico.cadastro(token).catch(() => null); }, [token, recarga]);
   const acao = useAcao();
   const fazer = (fn: () => Promise<string>) => acao.executar(async () => { const t = await fn(); setRecarga((n) => n + 1); return t; });
   useEffect(() => { document.title = 'Minha inscrição · Matrícula 360°'; }, []);
@@ -101,13 +103,16 @@ export function Portal() {
             {i.proposta && <p className="mt-1 text-xs">Proposta: {moeda(i.proposta.valor_final_centavos)}/mês · {rotulo(i.proposta.status)} · válida até {new Date(i.proposta.validade).toLocaleDateString('pt-BR')}</p>}
           </div>))}
       </Secao>
+      {cad.dados && d.inscricoes.some((i) => ['pre_matricula', 'matricula_comercial'].includes(i.etapa)) &&
+        <PortalCadastroSecao key={`cad${recarga}`} token={token} dados={cad.dados} fazer={fazer} enviando={acao.enviando} />}
       <PortalDocumentos token={token} fazer={fazer} enviando={acao.enviando} recarga={recarga} />
       <PortalSeletivo token={token} fazer={fazer} enviando={acao.enviando} recarga={recarga} />
       <PortalAproveitamento token={token} recarga={recarga} />
       <PortalPesquisas token={token} fazer={fazer} enviando={acao.enviando} recarga={recarga} />
       <PortalRematricula token={token} nome={d.nome} fazer={fazer} enviando={acao.enviando} recarga={recarga} />
       <PortalBolsas token={token} fazer={fazer} enviando={acao.enviando} recarga={recarga} />
-      <PortalMatricula token={token} nome={d.nome} fazer={fazer} enviando={acao.enviando} recarga={recarga} />
+      <PortalMatricula token={token} nome={d.nome} fazer={fazer} enviando={acao.enviando} recarga={recarga}
+        pre={cad.dados?.formalizacao === 'pre_matricula'} cadastroCompleto={cad.dados ? cad.dados.situacao === 'completo' : true} />
       <Secao titulo="Meus dados e privacidade (LGPD)">
         <p className="text-sm">E-mail: {d.email ?? '—'} · Celular: {d.telefone ?? '—'} · Base legal: {rotulo(d.consentimento.base_legal)}{d.consentimento.versao ? ` · termo v${d.consentimento.versao}` : ''}</p>
         <div className="mt-2 flex flex-wrap gap-2">{(['email', 'whatsapp', 'telefone'] as const).map((c) => d.optout[c]
@@ -328,12 +333,12 @@ function PortalBolsas({ token, fazer, enviando, recarga }: { token: string; faze
   );
 }
 
-function PortalMatricula({ token, nome, fazer, enviando, recarga }: { token: string; nome: string; fazer: Fazer; enviando: boolean; recarga: number }) {
+function PortalMatricula({ token, nome, fazer, enviando, recarga, pre = false, cadastroCompleto = true }: { token: string; nome: string; fazer: Fazer; enviando: boolean; recarga: number; pre?: boolean; cadastroCompleto?: boolean }) {
   const m = useCarregar(() => publico.matricula(token), [token, recarga]);
   if (!m.dados?.length) return null;
   return (
-    <Secao titulo="Matrícula online">
-      {m.dados.map((x) => <MatriculaItem key={x.oportunidade_id} x={x} token={token} nome={nome} fazer={fazer} enviando={enviando} />)}
+    <Secao titulo={pre ? 'Confirmação da pré-matrícula' : 'Matrícula online'}>
+      {m.dados.map((x) => <MatriculaItem key={x.oportunidade_id} x={x} token={token} nome={nome} fazer={fazer} enviando={enviando} pre={pre} cadastroCompleto={cadastroCompleto} />)}
     </Secao>
   );
 }
@@ -348,7 +353,7 @@ function idadeEm(nasc: string): number | null {
 }
 const soDigitos = (v: string) => v.replace(/\D/g, '').slice(0, 11);
 
-function MatriculaItem({ x, token, nome, fazer, enviando }: { x: PortalMatricula; token: string; nome: string; fazer: Fazer; enviando: boolean }) {
+function MatriculaItem({ x, token, nome, fazer, enviando, pre = false, cadastroCompleto = true }: { x: PortalMatricula; token: string; nome: string; fazer: Fazer; enviando: boolean; pre?: boolean; cadastroCompleto?: boolean }) {
   const [f, setF] = useState({ li: false, concordo: false, ciente: false, nome: '', cpf: '', nascimento: '', codigo: '' });
   const [rep, setRep] = useState(VAZIO_REP);
   const [codigo, setCodigo] = useState<CodigoAceite | null>(null);
@@ -362,7 +367,9 @@ function MatriculaItem({ x, token, nome, fazer, enviando }: { x: PortalMatricula
       <p className="font-medium">{x.curso} · {x.coorte}</p>
       {x.aceite.desistencia_em
         ? <p className="text-suave">Desistência registrada em {new Date(x.aceite.desistencia_em).toLocaleString('pt-BR')}. A matrícula foi cancelada.</p>
-        : <p className="text-ok">Matrícula aceita em {new Date(x.aceite.aceito_em).toLocaleString('pt-BR')} (contrato v{x.aceite.contrato_versao}). Próximo passo: validações pela instituição.</p>}
+        : pre
+          ? <p className="text-ok">Pré-matrícula confirmada em {new Date(x.aceite.aceito_em).toLocaleString('pt-BR')}. Protocolo <strong>{String(x.oportunidade_id).padStart(6, '0')}</strong>. Próximo passo: a instituição confere seus documentos, faz o registro acadêmico e envia o contrato educacional.</p>
+          : <p className="text-ok">Matrícula aceita em {new Date(x.aceite.aceito_em).toLocaleString('pt-BR')} (contrato v{x.aceite.contrato_versao}). Próximo passo: validações pela instituição.</p>}
       <div className="mt-2 flex flex-wrap gap-2">
         {x.procedimento && <button className="btn btn-sec btn-peq" disabled={enviando} onClick={baixar}><Download className="h-3.5 w-3.5" aria-hidden />Baixar comprovante e contrato</button>}
         {x.aceite.pode_desistir && <button className="btn btn-fantasma btn-peq" disabled={enviando} onClick={() => {
@@ -379,6 +386,8 @@ function MatriculaItem({ x, token, nome, fazer, enviando }: { x: PortalMatricula
   if (!x.procedimento) return <p className="text-sm text-suave">{x.curso}: matrícula online em atualização. Tente novamente mais tarde.</p>;
 
   const p = x.proposta; const k = x.contrato;
+  if (pre && !cadastroCompleto) return (
+    <p className="text-sm">{x.curso}: para confirmar a pré-matrícula, complete antes <strong>Seus dados para a matrícula</strong> (CPF, nascimento e endereço).</p>);
   const pronto = f.li && f.concordo && f.ciente && f.nome.trim() && soDigitos(f.cpf).length === 11 && idade !== null && /^\d{6}$/.test(f.codigo)
     && (!menor || (rep.nome.trim() && soDigitos(rep.cpf).length === 11 && rep.nascimento && rep.vinculo && rep.declaro));
   return (
@@ -389,12 +398,12 @@ function MatriculaItem({ x, token, nome, fazer, enviando }: { x: PortalMatricula
         <p>Mensalidade {moeda(p.mensalidade_centavos)}, desconto {p.desconto_pct}% → <strong>{moeda(p.valor_final_centavos)}/mês</strong>. Válida até {new Date(p.validade).toLocaleString('pt-BR')}.</p>
       </div>
       <div>
-        <p className="font-semibold">Contrato de prestação de serviços educacionais (versão {k.versao})</p>
-        <p className="nota">As cláusulas que limitam direitos aparecem em destaque.</p>
+        <p className="font-semibold">{pre ? `Termo de confirmação da pré-matrícula (versão ${k.versao})` : `Contrato de prestação de serviços educacionais (versão ${k.versao})`}</p>
+        <p className="nota">{pre ? 'Esta confirmação não substitui o contrato educacional, que a instituição enviará depois do registro acadêmico.' : 'As cláusulas que limitam direitos aparecem em destaque.'}</p>
         <TextoContrato texto={k.texto} className="mt-1 max-h-96 overflow-y-auto rounded-lg border border-linha bg-fundo p-3" />
       </div>
       <fieldset className="space-y-1 rounded-lg bg-fundo p-3"><legend className="font-semibold">Declarações</legend>
-        <label className="flex items-start gap-2"><input type="checkbox" checked={f.li} onChange={(e) => setF({ ...f, li: e.target.checked })} />Li o contrato (versão {k.versao}).</label>
+        <label className="flex items-start gap-2"><input type="checkbox" checked={f.li} onChange={(e) => setF({ ...f, li: e.target.checked })} />{pre ? `Li o termo (versão ${k.versao}).` : `Li o contrato (versão ${k.versao}).`}</label>
         <label className="flex items-start gap-2"><input type="checkbox" checked={f.concordo} onChange={(e) => setF({ ...f, concordo: e.target.checked })} />Concordo com as condições da proposta: {moeda(p.valor_final_centavos)}/mês.</label>
         <label className="flex items-start gap-2"><input type="checkbox" checked={f.ciente} onChange={(e) => setF({ ...f, ciente: e.target.checked })} />Estou ciente de que posso desistir pelo portal em até {prazo} dias após o aceite.</label>
       </fieldset>
@@ -431,5 +440,55 @@ function MatriculaItem({ x, token, nome, fazer, enviando }: { x: PortalMatricula
         return `Matrícula aceita. ${r.proximo_passo ?? ''} Baixe o comprovante abaixo.`; })}>Aceitar matrícula</button>
       <p className="nota">{x.pagamento}</p>
     </div>
+  );
+}
+
+// ---------------------------------------------------------------- cadastro completo (migração 37)
+const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+const VAZIO_CAD = { cpf: '', rg: '', rg_orgao: '', nascimento: '', cep: '', logradouro: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '' };
+function PortalCadastroSecao({ token, dados, fazer, enviando }: { token: string; dados: PortalCadastro; fazer: Fazer; enviando: boolean }) {
+  const ini = dados.dados;
+  const [f, setF] = useState({ ...VAZIO_CAD, ...Object.fromEntries(Object.entries(ini ?? {}).map(([k, v]) => [k, v == null ? '' : String(v)])),
+    cpf: ini?.cpf ? ini.cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : '', cep: ini?.cep ? formatarCep(ini.cep) : '' });
+  const [aviso, setAviso] = useState(''); const [erro, setErro] = useState('');
+  const [aberto, setAberto] = useState(dados.situacao !== 'completo');
+  const set = (k: keyof typeof VAZIO_CAD, v: string) => setF((x) => ({ ...x, [k]: v }));
+  async function buscarCep(v: string) {
+    if (soDigitosCep(v).length !== 8) return;
+    setAviso('Buscando endereço…');
+    const e = await consultarCep(v);
+    if (!e) { setAviso('Não encontramos o CEP automaticamente: preencha o endereço.'); return; }
+    setF((x) => ({ ...x, logradouro: e.logradouro || x.logradouro, bairro: e.bairro || x.bairro, cidade: e.cidade, uf: e.uf }));
+    setAviso('Endereço preenchido pelo CEP. Confira e informe o número.');
+  }
+  const completo = dados.situacao === 'completo';
+  return (
+    <Secao titulo="Seus dados para a matrícula">
+      <p className="text-sm">{completo ? <Chip tipo="ok">cadastro completo</Chip> : <Chip tipo="pend">{dados.situacao === 'vazio' ? 'falta preencher' : 'cadastro incompleto'}</Chip>}
+        <span className="nota ml-2">Usados só para a sua matrícula; ficam visíveis apenas para a secretaria da instituição.</span></p>
+      {!aberto ? <button className="btn btn-sec btn-peq mt-2" onClick={() => setAberto(true)}>Revisar meus dados</button> : (
+        <form className="mt-2 grid gap-2 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); setErro(''); void fazer(async () => {
+          try {
+            const r = await publico.salvarCadastro(token, { ...f, cpf: f.cpf.replace(/\D/g, ''), cep: soDigitosCep(f.cep) });
+            if (r.situacao === 'completo') setAberto(false);
+            return r.situacao === 'completo' ? 'Dados salvos. Cadastro completo.' : 'Dados salvos. Ainda faltam campos obrigatórios.';
+          } catch (x) { setErro((x as Error).message); throw x; } }); }}>
+          <Campo rotulo="CPF"><input className="campo" inputMode="numeric" autoComplete="off" required value={f.cpf} onChange={(e) => set('cpf', e.target.value)} placeholder="000.000.000-00" /></Campo>
+          <Campo rotulo="Data de nascimento"><input className="campo" type="date" required value={f.nascimento} onChange={(e) => set('nascimento', e.target.value)} /></Campo>
+          <Campo rotulo="RG (se a instituição exigir)"><input className="campo" maxLength={20} value={f.rg} onChange={(e) => set('rg', e.target.value)} /></Campo>
+          <Campo rotulo="Órgão emissor"><input className="campo" maxLength={20} value={f.rg_orgao} onChange={(e) => set('rg_orgao', e.target.value)} placeholder="SSP-SP" /></Campo>
+          <Campo rotulo="CEP"><input className="campo" inputMode="numeric" autoComplete="postal-code" required value={f.cep}
+            onChange={(e) => { const v = formatarCep(e.target.value); set('cep', v); if (soDigitosCep(v).length === 8) void buscarCep(v); }} placeholder="00000-000" /></Campo>
+          <p className="nota self-end" aria-live="polite">{aviso}</p>
+          <Campo rotulo="Endereço (rua, avenida)" className="sm:col-span-2"><input className="campo" autoComplete="address-line1" required maxLength={150} value={f.logradouro} onChange={(e) => set('logradouro', e.target.value)} /></Campo>
+          <Campo rotulo="Número"><input className="campo" required maxLength={15} value={f.numero} onChange={(e) => set('numero', e.target.value)} /></Campo>
+          <Campo rotulo="Complemento"><input className="campo" maxLength={80} value={f.complemento} onChange={(e) => set('complemento', e.target.value)} /></Campo>
+          <Campo rotulo="Bairro"><input className="campo" required maxLength={80} value={f.bairro} onChange={(e) => set('bairro', e.target.value)} /></Campo>
+          <Campo rotulo="Cidade"><input className="campo" autoComplete="address-level2" required maxLength={80} value={f.cidade} onChange={(e) => set('cidade', e.target.value)} /></Campo>
+          <Campo rotulo="Estado"><select className="campo" required value={f.uf} onChange={(e) => set('uf', e.target.value)}><option value="">UF</option>{UFS.map((u) => <option key={u}>{u}</option>)}</select></Campo>
+          <div className="self-end"><button className="btn btn-peq" disabled={enviando}>Salvar meus dados</button></div>
+          {erro && <p className="text-sm text-erro sm:col-span-2">{erro}</p>}
+        </form>)}
+    </Secao>
   );
 }

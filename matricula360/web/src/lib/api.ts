@@ -2,7 +2,7 @@
 import { criarCliente, type Cliente, type Config, ErroApi } from './supabase';
 import type {
   AcessosIes, Bi, Detalhe, Estrutura, Eu, EventoAuditoria, Fila, IesMaster, ItemOportunidade, Pagina, Pendencia, PropostaLista,
-  ResultadoMaim, StatusProposta, Etapa, Dimensao, Canal, Papel, Central, ItemAgenda, Permissoes, Exportacao, Planejamento, RegistroConcorrencia, Campanhas, Funis, FunilOportunidade, VersaoFunil, Performance, Recuperacao, Recuperavel, Academia, Relacionamento, Formulario, SolicitacaoTitular, DocumentosOp, Evento, Seletivo, Comunicacao, FormularioPublico, PortalDados, ItemChecklist, PortalSeletivo, PortalMatricula, Bolsas, PortalBolsas, Rematricula, PortalRematricula, Casos, Campo, LeadCampo, Pesquisas, PortalPesquisa, CriterioBanca, Banca, Aproveitamento, DisciplinaAproveitamento, Conversas, Financeiro, Polos, Egressos, Automacoes, BiExecutivo, Implantacao, Convite, ConvitePublico, DadosAceite, CodigoAceite, ComprovanteAceite,
+  ResultadoMaim, StatusProposta, Etapa, Dimensao, Canal, Papel, Central, ItemAgenda, Permissoes, Exportacao, Planejamento, RegistroConcorrencia, Campanhas, Funis, FunilOportunidade, VersaoFunil, Performance, Recuperacao, Recuperavel, Academia, Relacionamento, Formulario, SolicitacaoTitular, DocumentosOp, Evento, Seletivo, Comunicacao, FormularioPublico, PortalDados, ItemChecklist, PortalSeletivo, PortalMatricula, Bolsas, PortalBolsas, Rematricula, PortalRematricula, Casos, Campo, LeadCampo, Pesquisas, PortalPesquisa, CriterioBanca, Banca, Aproveitamento, DisciplinaAproveitamento, Conversas, Financeiro, Polos, Egressos, Automacoes, BiExecutivo, Implantacao, Convite, ConvitePublico, DadosAceite, CodigoAceite, ComprovanteAceite, Agente, FilaRegistro, Dossie, PortalCadastro,
 } from './tipos';
 
 let cliente: Cliente | null = null;
@@ -209,6 +209,17 @@ export const api = {
   executarAutomacoes: (ies: number) => c().rpc<Record<string, Record<string, unknown>>>('rpc_executar_automacoes', { p_ies: ies }),
   biExecutivo: (coorte: string, ies?: number[]) => c().rpc<BiExecutivo>('rpc_bi_executivo', { p_coorte: coorte, p_ies: ies ?? null }),
   implantacao: (ies: number) => c().rpc<Implantacao>('rpc_implantacao', { p_ies: ies }),
+  // migração 37
+  agente: (ies: number) => c().rpc<Agente>('rpc_agente', { p_ies: ies }),
+  configurarAgente: (ies: number, dados: Record<string, unknown>) => c().rpc('rpc_configurar_agente', { p_ies: ies, p_dados: dados }),
+  criarChave: (ies: number, nome: string, escopos: string[]) => c().rpc<{ id: number; chave: string; aviso: string }>('rpc_criar_chave_integracao', { p_ies: ies, p_nome: nome, p_escopos: escopos }),
+  revogarChave: (id: number) => c().rpc('rpc_revogar_chave_integracao', { p_id: id }),
+  salvarFichaCurso: (curso: number, ficha: Record<string, string>) => c().rpc<{ id: number; ficha: Record<string, string> }>('rpc_salvar_ficha_curso', { p_curso: curso, p_ficha: ficha }),
+  qualificar: (op: number, q: Record<string, unknown>) => c().rpc('rpc_qualificar', { p_op: op, p_qualificacao: q }),
+  filaRegistro: (ies: number, situacao?: string) => c().rpc<FilaRegistro>('rpc_fila_registro', { p_ies: ies, p_situacao: situacao ?? null }),
+  dossie: (op: number) => c().rpc<Dossie>('rpc_dossie', { p_op: op }),
+  atualizarRegistro: (op: number, situacao: string, numero?: string, observacao?: string) =>
+    c().rpc('rpc_atualizar_registro', { p_op: op, p_situacao: situacao, p_numero: numero ?? null, p_observacao: observacao ?? null }),
   convites: (ies: number) => c().rpc<Convite[]>('rpc_convites', { p_ies: ies }),
   criarConvite: (ies: number, dados: Record<string, unknown>) => c().rpc<{ id: number; codigo: string; aviso: string }>('rpc_criar_convite', { p_ies: ies, p_dados: dados }),
   revogarConvite: (id: number) => c().rpc('rpc_revogar_convite', { p_id: id }),
@@ -271,6 +282,8 @@ export const publico = {
   formulario: (slug: string) => c().rpcPublico<FormularioPublico>('rpc_publico_formulario', { p_slug: slug }),
   inscrever: (slug: string, dados: Record<string, unknown>) => c().rpcPublico<{ status: string; mensagem: string; portal?: string }>('rpc_publico_inscrever', { p_slug: slug, p_dados: dados }),
   portal: (t: string) => c().rpcPublico<PortalDados>('rpc_publico_portal', { p_token: t }),
+  cadastro: (t: string) => c().rpcPublico<PortalCadastro>('rpc_publico_cadastro', { p_token: t }),
+  salvarCadastro: (t: string, dados: Record<string, unknown>) => c().rpcPublico<{ situacao: string }>('rpc_publico_salvar_cadastro', { p_token: t, p_dados: dados }),
   optout: (t: string, canal: string) => c().rpcPublico('rpc_publico_portal_optout', { p_token: t, p_canal: canal }),
   solicitar: (t: string, tipo: string, detalhe?: string) => c().rpcPublico('rpc_publico_portal_solicitar', { p_token: t, p_tipo: tipo, p_detalhe: detalhe ?? null }),
   documentos: (t: string) => c().rpcPublico<{ oportunidade_id: number; curso: string; coorte: string; checklist: ItemChecklist[] }[]>('rpc_publico_portal_documentos', { p_token: t }),

@@ -28,6 +28,8 @@ import { Automacoes } from './pages/Automacoes';
 import { BiExecutivo } from './pages/BiExecutivo';
 import { Convite } from './pages/Convite';
 import { Implantacao } from './pages/Implantacao';
+import { AgenteComercial } from './pages/AgenteComercial';
+import { RegistroAcademico } from './pages/RegistroAcademico';
 import { Conversas, EgressosPagina, FinanceiroAlunos, Polos } from './pages/OndaC';
 import { Funis } from './pages/Funis';
 import { Intervencoes } from './pages/Intervencoes';
@@ -128,6 +130,8 @@ function Rotas({ eu, abrir, versao }: { eu: Eu; abrir: (id: number) => void; ver
       <Route path="/ies/:ies/configuracoes" element={<ExigeIes><Configuracoes /></ExigeIes>} />
       <Route path="/ies/:ies/permissoes" element={<ExigeIes><Permissoes /></ExigeIes>} />
       <Route path="/ies/:ies/implantacao" element={<ExigeIes><Implantacao /></ExigeIes>} />
+      <Route path="/ies/:ies/agente" element={<ExigeIes><AgenteComercial /></ExigeIes>} />
+      <Route path="/ies/:ies/registro-academico" element={<ExigeIes><RegistroAcademico abrirDetalhe={abrir} /></ExigeIes>} />
       <Route path="/ies/:ies/automacoes" element={<ExigeIes><Automacoes /></ExigeIes>} />
       <Route path="/ies/:ies/seguranca" element={<ExigeIes><Seguranca /></ExigeIes>} />
       <Route path="/ies/:ies/auditoria" element={<ExigeIes><Auditoria /></ExigeIes>} />

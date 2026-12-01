@@ -11050,6 +11050,13 @@ begin
   return jsonb_build_object('id', p_id, 'revogada', true);
 end $$;
 
+-- Autonomia do agente: o menor entre o limite do curso e o limite do agente (quando definido).
+create or replace function privado.autonomia_agente(p_ies bigint, p_curso bigint) returns numeric
+language sql stable security definer set search_path = '' as $$
+  select least(c.desconto_max_pct, coalesce(i.agente_desconto_max_pct, c.desconto_max_pct))
+    from public.cursos c join public.ies i on i.id = c.ies_id where c.id = p_curso and c.ies_id = p_ies
+$$;
+
 -- Painel do agente: configuração, chaves, uso nas últimas 24 h e indicadores de transferência.
 create or replace function public.rpc_agente(p_ies bigint)
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -11065,6 +11072,9 @@ begin
                  order by k.revogada_em nulls first, k.id desc), '[]'::jsonb) from public.chaves_integracao k where k.ies_id = p_ies),
     'uso_24h', (select coalesce(jsonb_object_agg(operacao, n), '{}'::jsonb) from (select c.operacao, count(*) n from public.api_chamadas c
                  join public.chaves_integracao k on k.id = c.chave_id where k.ies_id = p_ies and c.em > now() - interval '24 hours' group by 1) x),
+    'cursos', (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'nome', c.nome, 'turno', c.turno, 'modalidade', c.modalidade, 'ficha', c.ficha,
+                 'ficha_atualizada_em', c.ficha_atualizada_em, 'autonomia_pct', privado.autonomia_agente(p_ies, c.id), 'desconto_max_pct', c.desconto_max_pct) order by c.nome, c.turno), '[]'::jsonb)
+                 from public.cursos c where c.ies_id = p_ies),
     'conversas_7d', (select count(*) from public.interacoes where ies_id = p_ies and autor = 'agente' and em > now() - interval '7 days'),
     'transferencias_abertas', (select count(*) from public.oportunidades where ies_id = p_ies and humano_solicitado_em is not null
                  and etapa not in ('perdido','cancelado','confirmado')),
@@ -11339,12 +11349,6 @@ begin
   return o;
 end $$;
 
--- Autonomia do agente: o menor entre o limite do curso e o limite do agente (quando definido).
-create or replace function privado.autonomia_agente(p_ies bigint, p_curso bigint) returns numeric
-language sql stable security definer set search_path = '' as $$
-  select least(c.desconto_max_pct, coalesce(i.agente_desconto_max_pct, c.desconto_max_pct))
-    from public.cursos c join public.ies i on i.id = c.ies_id where c.id = p_curso and c.ies_id = p_ies
-$$;
 
 -- Oferta oficial: cursos com valores, autonomia de desconto e ficha. O agente só pode afirmar o que vier daqui.
 create or replace function public.rpc_api_ofertas(p_chave text default null)

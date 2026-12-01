@@ -8,6 +8,7 @@ export const dataHora = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
 
 const ROTULOS: Record<string, string> = {
+  aguardando_registro: 'Aguardando registro', registrado: 'Registrado', contrato_enviado: 'Contrato enviado', contrato_assinado: 'Contrato assinado', agente_ia: 'Agente comercial (IA)',
   // onda C (migração 30)
   sede: 'Sede', polo_proprio: 'Polo próprio', polo_parceiro: 'Polo parceiro', paga: 'Paga', negociada: 'Negociada', extensao: 'Extensão',
   // banca e aproveitamento (migração 29)

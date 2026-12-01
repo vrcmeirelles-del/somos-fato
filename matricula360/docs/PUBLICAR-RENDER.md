@@ -36,7 +36,7 @@ O build **recusa** qualquer chave que não seja publicável. A chave secreta nun
 
 | Nome | Valor |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://jbimijcvvekomovodfze.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'` |
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://jbimijcvvekomovodfze.supabase.co https://viacep.com.br; frame-ancestors 'none'; base-uri 'none'; form-action 'self'` |
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `DENY` |
 | `Referrer-Policy` | `no-referrer` |

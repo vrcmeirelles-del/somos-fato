@@ -40,6 +40,7 @@ export const AMBIENTES: Ambiente[] = [
   { id: 'conversao', rotulo: 'Conversão e Matrículas', icone: ClipboardCheck, itens: [
     { rotulo: 'Processo seletivo', rota: (i) => `/ies/${i}/seletivo`, icone: FileCheck2, papeis: ['gestor', 'secretaria', 'coordenador', 'comercial'] },
     { rotulo: 'Matrículas', rota: (i) => `/ies/${i}/matriculas`, icone: ClipboardCheck },
+    { rotulo: 'Registro acadêmico', rota: (i) => `/ies/${i}/registro-academico`, icone: FileCheck2, papeis: ['gestor', 'secretaria', 'financeiro'] },
     { rotulo: 'Propostas', rota: (i) => `/ies/${i}/propostas`, icone: FileText, papeis: ['gestor', 'comercial'] },
     { rotulo: 'Bolsas e financiamento', rota: (i) => `/ies/${i}/bolsas`, icone: HandCoins, papeis: ['gestor', 'financeiro', 'comercial', 'secretaria', 'coordenador', 'reitoria'] },
   ] },
@@ -61,6 +62,7 @@ export const AMBIENTES: Ambiente[] = [
     { rotulo: 'Configurações e metas', rota: (i) => `/ies/${i}/configuracoes`, icone: Settings, papeis: ['gestor'] },
     { rotulo: 'Perfis e permissões', rota: (i) => `/ies/${i}/permissoes`, icone: KeyRound },
     { rotulo: 'Automações', rota: (i) => `/ies/${i}/automacoes`, icone: Bot, papeis: ['gestor', 'reitoria'] },
+    { rotulo: 'Agente comercial e integrações', rota: (i) => `/ies/${i}/agente`, icone: Bot, papeis: ['gestor'] },
     { rotulo: 'Verificação em duas etapas', rota: (i) => `/ies/${i}/seguranca`, icone: ShieldCheck },
     { rotulo: 'Integrações e dados', rota: (i) => `/ies/${i}/integracoes`, icone: PlugZap, papeis: ['gestor', 'secretaria', 'financeiro'] },
     { rotulo: 'Auditoria', rota: (i) => `/ies/${i}/auditoria`, icone: ScrollText, papeis: ['gestor'] },

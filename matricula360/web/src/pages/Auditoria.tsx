@@ -123,6 +123,19 @@ export function descreverEvento(e: Pick<EventoAuditoria, 'acao' | 'dados' | 'ent
     case 'implantacao.campus': return `Campus ${d.novo ? 'cadastrado' : 'atualizado'}${s('nome') ? `: ${s('nome')}` : ''}.`;
     case 'implantacao.curso': return `Curso ${d.novo ? 'cadastrado' : 'atualizado'}${s('nome') ? `: ${s('nome')}` : ''}.`;
     case 'demo.criar': return `Ambiente de demonstração criado (${s('oportunidades')} oportunidades fictícias).`;
+    // Agente comercial, pré-matrícula e registro acadêmico (migração 37)
+    case 'integracao.chave_criar': return `Chave de integração criada (${s('prefixo')}…).`;
+    case 'integracao.chave_revogar': return `Chave de integração revogada (${s('prefixo')}…).`;
+    case 'agente.configurar': return `Agente comercial ${s('agente_ativo') === 'true' ? 'ligado' : 'desligado'}; formalização: ${s('formalizacao') === 'pre_matricula' ? 'pré-matrícula' : 'contrato online'}.`;
+    case 'curso.ficha': return 'Ficha oficial do curso atualizada.';
+    case 'oportunidade.qualificar': return 'Qualificação comercial registrada.';
+    case 'api.lead_duplicado': return 'Lead recebido pela integração já existia (não duplicado).';
+    case 'agente.transferir': return `Agente transferiu o atendimento para a equipe: ${s('motivo')}.`;
+    case 'agente.registrar': return 'Agente registrou a conversa.';
+    case 'titular.optout': return 'Titular pediu para não receber mais contato.';
+    case 'portal.cadastro': return `Candidato atualizou os dados pessoais no portal (${s('situacao')}).`;
+    case 'dossie.ver': return 'Dossiê do candidato aberto (dados pessoais completos).';
+    case 'registro.atualizar': return `Registro acadêmico: ${rotulo(s('situacao')).toLowerCase()}${s('numero') ? ` (nº ${s('numero')})` : ''}.`;
     case 'demo.restaurar': return `Demonstração restaurada: ${s('registros_apagados')} registros apagados e ${s('oportunidades')} oportunidades recriadas.`;
     // Automações (migração 31)
     case 'automacao.executar': return `Automações executadas (${s('origem') === 'manual' ? 'manual' : 'agendador'}): ${Object.entries((d.resultado ?? {}) as Record<string, Record<string, unknown>>).map(([k, v]) => `${REGRAS[k]?.nome ?? k} (${Object.entries(v ?? {}).filter(([, x]) => x !== 0).map(([a, b]) => `${a.replace(/_/g, ' ')} ${String(b)}`).join(', ') || 'sem efeito'})`).join('; ')}.`;

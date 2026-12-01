@@ -328,3 +328,30 @@ export interface Implantacao { instituicao: string; demonstracao: boolean; pode_
 export interface Convite { id: number; email: string | null; nome: string | null; papel: string; abrangencia: string; alvo: string | null; usos: number; usos_max: number;
   expira_em: string; situacao: string; aceito_por: string | null; criado_por: string | null; criado_em: string }
 export interface ConvitePublico { instituicao: string; demonstracao: boolean; papel: string; alvo: string | null; email: string | null; email_fixo: boolean; nome: string | null; expira_em: string }
+// Migração 37: agente comercial, pré-matrícula e registro acadêmico.
+export interface ChaveIntegracao { id: number; nome: string; escopos: string[]; prefixo: string; criado_em: string; criado_por: string | null;
+  revogada_em: string | null; ultimo_uso_em: string | null; chamadas_24h: number }
+export interface Agente { agente_ativo: boolean; agente_desconto_max_pct: number | null; formalizacao: 'contrato_online' | 'pre_matricula'; modelo_score: 'score-v1' | 'playbook-2027';
+  chaves: ChaveIntegracao[]; uso_24h: Record<string, number>;
+  cursos: { id: number; nome: string; turno: string; modalidade: string; ficha: Record<string, string>; ficha_atualizada_em: string | null; autonomia_pct: number; desconto_max_pct: number }[]; conversas_7d: number; transferencias_abertas: number;
+  propostas_agente_7d: { total: number; acima_da_autonomia: number } }
+export interface DocsResumo { obrigatorios: number; enviados: number; aprovados: number; recusados: number;
+  pendentes: { tipo: string; descricao: string; situacao: string; motivo_recusa: string | null }[] }
+export interface ItemRegistro { oportunidade_id: number; protocolo: string; candidato: string; curso: string; turno: string; modalidade: string; campus: string;
+  coorte: string; etapa: string; versao: number; situacao: string; numero_matricula: string | null; documentos: DocsResumo; cadastro: 'vazio' | 'incompleto' | 'completo';
+  validacoes: { documental: boolean; financeira: boolean; academica: boolean }; desde: string; atualizado_em: string }
+export interface FilaRegistro { formalizacao: string; contagem: Record<string, number>; itens: ItemRegistro[] }
+export interface CadastroCandidato { cpf: string | null; rg: string | null; rg_orgao: string | null; nascimento: string | null; cep: string | null; logradouro: string | null;
+  numero: string | null; complemento: string | null; bairro: string | null; cidade: string | null; uf: string | null; atualizado_em?: string }
+export interface Dossie { protocolo: string; oportunidade_id: number; versao: number; etapa: string; formalizacao: string;
+  pessoa: { nome: string; email: string | null; telefone: string | null; base_legal: string }; cadastro: CadastroCandidato | null;
+  curso: { nome: string; turno: string; modalidade: string; campus: string; mensalidade_centavos: number }; coorte: string; forma_ingresso: string;
+  proposta: { id: number; desconto_pct: number; valor_final_centavos: number; status: string; por_agente: boolean; aprovada_por: string | null } | null;
+  bolsas: { programa: string; percentual: number; status: string }[];
+  aceite: { aceito_em: string; evidencia_hash: string | null; desistencia_em: string | null } | null;
+  documentos: ItemChecklist[]; origem: Record<string, string> | null; qualificacao: Record<string, unknown>;
+  historico: { em: string; tipo: string; direcao: string; autor: string; resumo: string }[];
+  registro: { situacao: string; numero_matricula: string | null; observacao: string | null; atualizado_em: string; atualizado_por: string | null } | null;
+  validacoes: { documental: boolean; financeira: boolean; academica: boolean } }
+export interface PortalCadastro { nome: string; email: string | null; telefone: string | null; situacao: 'vazio' | 'incompleto' | 'completo';
+  formalizacao: 'contrato_online' | 'pre_matricula'; dados: CadastroCandidato | null }

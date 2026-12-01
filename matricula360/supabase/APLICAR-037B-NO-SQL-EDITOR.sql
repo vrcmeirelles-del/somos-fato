@@ -72,12 +72,6 @@ begin
   return o;
 end $$;
 
--- Autonomia do agente: o menor entre o limite do curso e o limite do agente (quando definido).
-create or replace function privado.autonomia_agente(p_ies bigint, p_curso bigint) returns numeric
-language sql stable security definer set search_path = '' as $$
-  select least(c.desconto_max_pct, coalesce(i.agente_desconto_max_pct, c.desconto_max_pct))
-    from public.cursos c join public.ies i on i.id = c.ies_id where c.id = p_curso and c.ies_id = p_ies
-$$;
 
 -- Oferta oficial: cursos com valores, autonomia de desconto e ficha. O agente só pode afirmar o que vier daqui.
 create or replace function public.rpc_api_ofertas(p_chave text default null)
