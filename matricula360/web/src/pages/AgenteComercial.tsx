@@ -105,7 +105,7 @@ function Conteudo({ d, ies, fazer, enviando }: { d: Agente; ies: number; fazer: 
             <tbody>{d.chaves.map((k) => (
               <tr key={k.id}>
                 <td><span className={k.revogada_em ? 'line-through' : ''}>{k.nome}</span><span className="nota block">criada {dataHora(k.criado_em)}{k.criado_por ? ` por ${k.criado_por}` : ''}</span></td>
-                <td>{k.escopos.map((e) => <Chip key={e} tipo="tec">{e === 'leads' ? 'entrada de leads' : 'agente'}</Chip>)}</td>
+                <td>{k.escopos.map((e) => <Chip key={e} tipo="tec">{({ leads: 'entrada de leads', agente: 'agente', envio: 'envio', conversoes: 'conversões' } as Record<string, string>)[e] ?? e}</Chip>)}</td>
                 <td><code className="text-xs">{k.prefixo}…</code></td>
                 <td>{k.ultimo_uso_em ? dataHora(k.ultimo_uso_em) : 'nunca'}</td>
                 <td>{k.chamadas_24h}</td>
@@ -116,7 +116,7 @@ function Conteudo({ d, ies, fazer, enviando }: { d: Agente; ies: number; fazer: 
           const x = await api.criarChave(ies, nome, esc); setNova(x.chave); setNome(''); return 'Chave criada.'; }); }}>
           <Campo rotulo="Nome da chave"><input className="campo" required minLength={3} maxLength={80} value={nome} placeholder="Ex.: RD Station, Agente Talos" onChange={(e) => setNome(e.target.value)} /></Campo>
           <fieldset className="flex gap-3 text-sm"><legend className="sr-only">Escopos</legend>
-            {([['leads', 'Entrada de leads'], ['agente', 'Agente comercial']] as const).map(([v, t]) => (
+            {([['leads', 'Entrada de leads'], ['agente', 'Agente comercial'], ['envio', 'Envio de mensagens'], ['conversoes', 'Conversões para anúncios']] as const).map(([v, t]) => (
               <label key={v} className="flex items-center gap-1"><input type="checkbox" checked={esc.includes(v)} onChange={(e) => setEsc(e.target.checked ? [...esc, v] : esc.filter((x) => x !== v))} />{t}</label>))}
           </fieldset>
           <button className="btn btn-peq" disabled={enviando || !esc.length || ativas.length >= 10}>Criar chave</button>

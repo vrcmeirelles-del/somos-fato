@@ -5,6 +5,7 @@ import { Campo, Chip, Mensagem } from '../components/ui';
 import { publico } from '../lib/api';
 import { lerBase64 } from '../lib/arquivo';
 import { consultarCep, formatarCep, soDigitosCep } from '../lib/cep';
+import { origemDaUrl } from '../lib/origem';
 import { prepararArquivo } from '../lib/imagem';
 import { moeda, rotulo } from '../lib/formato';
 import { useAcao, useCarregar } from '../lib/hooks';
@@ -13,7 +14,7 @@ import { baixarTexto, comprovanteHtml, nomeComprovante } from '../lib/contrato';
 import type { CodigoAceite, FormularioPublico as TForm, PortalCadastro, PortalDados, PortalMatricula, PortalRematricula } from '../lib/tipos';
 
 // Moldura das páginas públicas: sem menu interno, sem dados da equipe.
-function Moldura({ instituicao, children }: { instituicao?: string; children: ReactNode }) {
+export function Moldura({ instituicao, children }: { instituicao?: string; children: ReactNode }) {
   return (
     <div className="min-h-screen bg-fundo">
       <header className="bg-marinho px-4 py-4 text-white"><div className="mx-auto flex max-w-3xl items-center gap-2"><GraduationCap className="h-5 w-5" aria-hidden />
@@ -27,53 +28,62 @@ function Moldura({ instituicao, children }: { instituicao?: string; children: Re
 // ---------------------------------------------------------------- formulário público de captação
 export function FormularioPublico() {
   const { slug = '' } = useParams();
-  const inicio = useRef(Date.now());
   const f = useCarregar(async () => { await publico.iniciar(); return publico.formulario(slug); }, [slug]);
-  const acao = useAcao();
-  const [dados, setDados] = useState({ nome: '', email: '', telefone: '', curso_id: '', aceite: false, site: '' });
   const [fim, setFim] = useState<{ mensagem: string; portal?: string } | null>(null);
   const d: TForm | null = f.dados;
   if (f.erro) return <Moldura><p role="alert" className="text-erro">{f.erro.message}</p></Moldura>;
   if (!d) return <Moldura><p className="flex items-center gap-2 text-suave"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />Carregando…</p></Moldura>;
-  if (fim) {
-    const link = fim.portal ? `${location.origin}/portal#${fim.portal}` : null;
-    return (
-      <Moldura instituicao={d.instituicao}>
-        <div className="rounded-xl border border-linha bg-white p-5" role="status">
-          <p className="flex items-center gap-2 text-lg font-semibold text-ok"><CheckCircle2 className="h-5 w-5" aria-hidden />{fim.mensagem}</p>
-          {link && (<>
-            <p className="mt-3 text-sm">Guarde este link pessoal para acompanhar sua inscrição, enviar documentos e cuidar dos seus dados. Ele não será enviado por e-mail.</p>
-            <p className="mt-2 break-all rounded-lg bg-fundo p-2 text-xs"><a className="text-tec underline" href={link}>{link}</a></p>
-            <button className="btn btn-sec btn-peq mt-2" onClick={() => void navigator.clipboard?.writeText(link)}>Copiar link</button>
-          </>)}
-        </div>
-      </Moldura>
-    );
-  }
   return (
     <Moldura instituicao={d.instituicao}>
-      <h1 className="text-2xl font-semibold text-marinho">{d.titulo}</h1>
-      {d.descricao && <p className="mt-1 text-suave">{d.descricao}</p>}
-      <form className="mt-4 space-y-3 rounded-xl border border-linha bg-white p-5" onSubmit={(e) => { e.preventDefault(); void acao.executar(async () => {
-        const r = await publico.inscrever(slug, { ...dados, curso_id: Number(dados.curso_id), versao_consentimento: d.versao_consentimento, tempo_ms: Date.now() - inicio.current });
-        const v = new URLSearchParams(location.search).get('v');
-        if (v && r.portal) await publico.vincularVisita(r.portal, v).catch(() => undefined);
-        setFim({ mensagem: r.mensagem, portal: r.portal }); }); }}>
-        <Campo rotulo="Nome completo"><input className="campo" required minLength={3} maxLength={120} autoComplete="name" value={dados.nome} onChange={(e) => setDados({ ...dados, nome: e.target.value })} /></Campo>
-        <Campo rotulo="E-mail"><input className="campo" type="email" required autoComplete="email" value={dados.email} onChange={(e) => setDados({ ...dados, email: e.target.value })} /></Campo>
-        {d.pede_telefone && <Campo rotulo="Celular (opcional)"><input className="campo" inputMode="tel" autoComplete="tel" value={dados.telefone} onChange={(e) => setDados({ ...dados, telefone: e.target.value })} /></Campo>}
-        <Campo rotulo="Curso de interesse"><select className="campo" required value={dados.curso_id} onChange={(e) => setDados({ ...dados, curso_id: e.target.value })}>
-          <option value="">Selecione…</option>{d.cursos.map((c) => <option key={c.id} value={c.id}>{c.nome} · {rotulo(c.turno)} · {rotulo(c.modalidade)} · {c.campus}</option>)}</select></Campo>
-        {/* Campo-isca: invisível para pessoas; robôs costumam preencher. */}
-        <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
-          <label>Site<input tabIndex={-1} autoComplete="off" value={dados.site} onChange={(e) => setDados({ ...dados, site: e.target.value })} /></label></div>
-        <fieldset className="rounded-lg bg-fundo p-3 text-sm"><legend className="flex items-center gap-1 font-semibold"><ShieldCheck className="h-4 w-4 text-tec" aria-hidden />Consentimento (versão {d.versao_consentimento})</legend>
-          <p className="whitespace-pre-line">{d.texto_consentimento}</p>
-          <label className="mt-2 flex items-start gap-2"><input type="checkbox" required checked={dados.aceite} onChange={(e) => setDados({ ...dados, aceite: e.target.checked })} />Li e aceito o termo acima.</label></fieldset>
-        <Mensagem m={acao.mensagem} />
-        <button className="btn w-full sm:w-auto" disabled={acao.enviando}>Enviar inscrição</button>
-      </form>
+      {fim ? <InscricaoConcluida fim={fim} /> : (<>
+        <h1 className="text-2xl font-semibold text-marinho">{d.titulo}</h1>
+        {d.descricao && <p className="mt-1 text-suave">{d.descricao}</p>}
+        <FormInscricao slug={slug} d={d} origem={origemDaUrl()} aoConcluir={setFim} />
+      </>)}
     </Moldura>
+  );
+}
+
+export function InscricaoConcluida({ fim }: { fim: { mensagem: string; portal?: string } }) {
+  const link = fim.portal ? `${location.origin}/portal#${fim.portal}` : null;
+  return (
+    <div className="rounded-xl border border-linha bg-white p-5" role="status">
+      <p className="flex items-center gap-2 text-lg font-semibold text-ok"><CheckCircle2 className="h-5 w-5" aria-hidden />{fim.mensagem}</p>
+      {link && (<>
+        <p className="mt-3 text-sm">Guarde este link pessoal para acompanhar sua inscrição, enviar documentos e cuidar dos seus dados. Ele não será enviado por e-mail.</p>
+        <p className="mt-2 break-all rounded-lg bg-fundo p-2 text-xs"><a className="text-tec underline" href={link}>{link}</a></p>
+        <button className="btn btn-sec btn-peq mt-2" onClick={() => void navigator.clipboard?.writeText(link)}>Copiar link</button>
+      </>)}
+    </div>
+  );
+}
+
+// Formulário de inscrição (usado pelo formulário público e pelas páginas de captação). Envia a origem (UTM, gclid, fbclid, página).
+export function FormInscricao({ slug, d, origem, aoConcluir, botao = 'Enviar inscrição' }: { slug: string; d: TForm; origem: Record<string, string>;
+  aoConcluir: (r: { mensagem: string; portal?: string }) => void; botao?: string }) {
+  const inicio = useRef(Date.now());
+  const acao = useAcao();
+  const [dados, setDados] = useState({ nome: '', email: '', telefone: '', curso_id: '', aceite: false, site: '' });
+  return (
+    <form className="mt-4 space-y-3 rounded-xl border border-linha bg-white p-5" onSubmit={(e) => { e.preventDefault(); void acao.executar(async () => {
+      const r = await publico.inscrever(slug, { ...dados, curso_id: Number(dados.curso_id), versao_consentimento: d.versao_consentimento, tempo_ms: Date.now() - inicio.current, origem });
+      const v = new URLSearchParams(location.search).get('v');
+      if (v && r.portal) await publico.vincularVisita(r.portal, v).catch(() => undefined);
+      aoConcluir({ mensagem: r.mensagem, portal: r.portal }); return r.mensagem; }); }}>
+      <Campo rotulo="Nome completo"><input className="campo" required minLength={3} maxLength={120} autoComplete="name" value={dados.nome} onChange={(e) => setDados({ ...dados, nome: e.target.value })} /></Campo>
+      <Campo rotulo="E-mail"><input className="campo" type="email" required autoComplete="email" value={dados.email} onChange={(e) => setDados({ ...dados, email: e.target.value })} /></Campo>
+      {d.pede_telefone && <Campo rotulo="Celular (opcional)"><input className="campo" inputMode="tel" autoComplete="tel" value={dados.telefone} onChange={(e) => setDados({ ...dados, telefone: e.target.value })} /></Campo>}
+      <Campo rotulo="Curso de interesse"><select className="campo" required value={dados.curso_id} onChange={(e) => setDados({ ...dados, curso_id: e.target.value })}>
+        <option value="">Selecione…</option>{d.cursos.map((c) => <option key={c.id} value={c.id}>{c.nome} · {rotulo(c.turno)} · {rotulo(c.modalidade)} · {c.campus}</option>)}</select></Campo>
+      {/* Campo-isca: invisível para pessoas; robôs costumam preencher. */}
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+        <label>Site<input tabIndex={-1} autoComplete="off" value={dados.site} onChange={(e) => setDados({ ...dados, site: e.target.value })} /></label></div>
+      <fieldset className="rounded-lg bg-fundo p-3 text-sm"><legend className="flex items-center gap-1 font-semibold"><ShieldCheck className="h-4 w-4 text-tec" aria-hidden />Consentimento (versão {d.versao_consentimento})</legend>
+        <p className="whitespace-pre-line">{d.texto_consentimento}</p>
+        <label className="mt-2 flex items-start gap-2"><input type="checkbox" required checked={dados.aceite} onChange={(e) => setDados({ ...dados, aceite: e.target.checked })} />Li e aceito o termo acima.</label></fieldset>
+      <Mensagem m={acao.mensagem} />
+      <button className="btn w-full sm:w-auto" disabled={acao.enviando}>{botao}</button>
+    </form>
   );
 }
 

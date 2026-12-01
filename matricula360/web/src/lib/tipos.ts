@@ -355,3 +355,31 @@ export interface Dossie { protocolo: string; oportunidade_id: number; versao: nu
   validacoes: { documental: boolean; financeira: boolean; academica: boolean } }
 export interface PortalCadastro { nome: string; email: string | null; telefone: string | null; situacao: 'vazio' | 'incompleto' | 'completo';
   formalizacao: 'contrato_online' | 'pre_matricula'; dados: CadastroCandidato | null }
+// Migração 38: marketing próprio (substitui o RD Station).
+export type TipoBloco = 'destaque' | 'beneficios' | 'numeros' | 'cursos' | 'depoimentos' | 'faq' | 'texto' | 'chamada';
+export interface Bloco { tipo: TipoBloco; titulo?: string; texto?: string; botao?: string; itens?: { titulo?: string; texto?: string }[] }
+export interface PaginaCaptacao { id: number; slug: string; titulo: string; formulario_id: number; formulario: string; blocos: Bloco[]; cor: string;
+  publicada: boolean; atualizado_em: string; visitas_30d: number; leads_30d: number }
+export interface Paginas { paginas: PaginaCaptacao[]; formularios: { id: number; titulo: string; slug: string; ativo: boolean }[] }
+export interface PaginaPublica { slug: string; titulo: string; cor: string; blocos: Bloco[]; formulario_slug: string; formulario: FormularioPublico }
+export interface FiltroSegmento { cursos?: number[]; etapas?: string[]; coortes?: string[]; canais?: string[]; campanhas?: number[]; faixas?: string[];
+  sem_interacao_dias?: number; criado_desde?: string; criado_ate?: string; base_legal?: string[] }
+export interface Segmentos { segmentos: { id: number; nome: string; filtro: FiltroSegmento; atualizado_em: string; total: number }[];
+  cursos: { id: number; nome: string; turno: string }[]; campanhas: { id: number; nome: string; codigo: string }[]; canais: string[]; coortes: string[] }
+export interface PreviaSegmento { total: number; aptos_email: number; aptos_whatsapp: number; amostra: string[] }
+export interface Disparo { id: number; nome: string; segmento_id: number; segmento: string; canal: 'email' | 'whatsapp'; assunto: string | null; corpo: string;
+  agendado_para: string | null; status: 'rascunho' | 'agendado' | 'gerado' | 'cancelado'; gerados: number; bloqueados: number; criado_por: string | null;
+  aprovado_por: string | null; gerado_em: string | null; resultado: Record<string, number> | null }
+export interface PassoFluxo { dia: number; canal: 'email' | 'whatsapp'; assunto?: string; corpo: string }
+export interface Fluxo { id: number; nome: string; segmento_id: number; segmento: string; passos: PassoFluxo[]; ativo: boolean; ativado_por: string | null;
+  atualizado_em: string; inscricoes: Record<string, number> | null; mensagens: Record<string, number> | null }
+export interface Envios { envio_modo: 'simulacao' | 'integrador'; janela_envio: { inicio: string; fim: string; dias: number[] }; compartilhar_conversoes: boolean;
+  contagem: Record<string, number>; descadastros_30d: number;
+  mensagens: { id: number; canal: string; destino: string | null; assunto: string | null; corpo: string; status: string; motivo: string | null; origem: string;
+    criado_em: string; enviada_em: string | null; erro: string | null }[] }
+export interface Marketing { desde: string; ate: string; paginas: { slug: string; titulo: string; visitas: number; leads: number }[];
+  origens: { canal: string; leads: number; pre_matriculas: number; efetivadas: number }[];
+  campanhas: { id: number; nome: string; codigo: string; canal: string; leads: number; efetivadas: number; custo_centavos: number; custo_por_lead: number | null; custo_por_matricula: number | null }[];
+  envios: Record<string, number>; eventos: Record<string, number>; descadastros: number }
+export interface ResultadoImportacao { linhas: number; criados: number; existentes: number; ignorados: number; erros: { linha: number; motivo: string }[] }
+export interface DescadastroPublico { instituicao: string; canal: 'email' | 'whatsapp'; destino: string | null; descadastrado: boolean; todos: boolean }

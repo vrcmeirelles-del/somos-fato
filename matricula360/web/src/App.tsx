@@ -29,6 +29,10 @@ import { BiExecutivo } from './pages/BiExecutivo';
 import { Convite } from './pages/Convite';
 import { Implantacao } from './pages/Implantacao';
 import { AgenteComercial } from './pages/AgenteComercial';
+import { PaginasCaptacao } from './pages/PaginasCaptacao';
+import { Nutricao } from './pages/Nutricao';
+import { Envios } from './pages/Envios';
+import { DesempenhoMarketing } from './pages/DesempenhoMarketing';
 import { RegistroAcademico } from './pages/RegistroAcademico';
 import { Conversas, EgressosPagina, FinanceiroAlunos, Polos } from './pages/OndaC';
 import { Funis } from './pages/Funis';
@@ -40,6 +44,7 @@ import { Performance } from './pages/Performance';
 import { Permissoes } from './pages/Permissoes';
 import { Propostas } from './pages/Propostas';
 import { FormularioPublico, Portal } from './pages/Publico';
+import { Descadastro, PaginaPublica } from './pages/MarketingPublico';
 import { Recuperacao } from './pages/Recuperacao';
 import { Relacionamento } from './pages/Relacionamento';
 
@@ -56,8 +61,8 @@ export function App() {
   }, [carregarEu]);
 
   // Área pública (formulário de captação e portal do candidato) não depende de login nem de rpc_me.
-  if (location.pathname.startsWith('/f/') || location.pathname === '/portal' || location.pathname === '/convite') {
-    return <Routes><Route path="/f/:slug" element={<FormularioPublico />} /><Route path="/portal" element={<Portal />} /><Route path="/convite" element={<Convite />} /></Routes>;
+  if (location.pathname.startsWith('/f/') || location.pathname.startsWith('/p/') || location.pathname === '/portal' || location.pathname === '/convite' || location.pathname === '/descadastro') {
+    return <Routes><Route path="/f/:slug" element={<FormularioPublico />} /><Route path="/portal" element={<Portal />} /><Route path="/convite" element={<Convite />} /><Route path="/p/:slug" element={<PaginaPublica />} /><Route path="/descadastro" element={<Descadastro />} /></Routes>;
   }
   if (erroInicio) return <p role="alert" className="p-6 text-erro">{erroInicio}</p>;
   if (!pronto) return <div className="p-6"><Carregando /></div>;
@@ -131,6 +136,10 @@ function Rotas({ eu, abrir, versao }: { eu: Eu; abrir: (id: number) => void; ver
       <Route path="/ies/:ies/permissoes" element={<ExigeIes><Permissoes /></ExigeIes>} />
       <Route path="/ies/:ies/implantacao" element={<ExigeIes><Implantacao /></ExigeIes>} />
       <Route path="/ies/:ies/agente" element={<ExigeIes><AgenteComercial /></ExigeIes>} />
+      <Route path="/ies/:ies/paginas" element={<ExigeIes><PaginasCaptacao /></ExigeIes>} />
+      <Route path="/ies/:ies/nutricao" element={<ExigeIes><Nutricao /></ExigeIes>} />
+      <Route path="/ies/:ies/envios" element={<ExigeIes><Envios /></ExigeIes>} />
+      <Route path="/ies/:ies/desempenho-marketing" element={<ExigeIes><DesempenhoMarketing /></ExigeIes>} />
       <Route path="/ies/:ies/registro-academico" element={<ExigeIes><RegistroAcademico abrirDetalhe={abrir} /></ExigeIes>} />
       <Route path="/ies/:ies/automacoes" element={<ExigeIes><Automacoes /></ExigeIes>} />
       <Route path="/ies/:ies/seguranca" element={<ExigeIes><Seguranca /></ExigeIes>} />

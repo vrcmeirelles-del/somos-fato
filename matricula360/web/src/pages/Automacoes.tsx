@@ -16,6 +16,8 @@ export const REGRAS: Record<string, { nome: string; descricao: string; parametro
   casos_financeiros: { nome: 'Casos financeiros', descricao: 'Abre caso de apoio para aluno com pendência aberta vencida (oferecer negociação, bolsa ou financiamento).', parametro: { chave: 'dias_atraso', rotulo: 'Dias de atraso' } },
   bloqueio_inadimplentes: { nome: 'Bloqueio de rematrícula por inadimplência', descricao: 'Bloqueia a rematrícula pendente de quem tem pendência aberta vencida. Afeta direito do aluno: nasce desligada.', parametro: { chave: 'dias_atraso', rotulo: 'Dias de atraso' }, sensivel: true },
   limpeza_tecnica: { nome: 'Limpeza técnica', descricao: 'Apaga códigos de confirmação expirados.' },
+  disparos: { nome: 'Disparos agendados', descricao: 'Na hora marcada, gera as mensagens dos disparos aprovados pelo gestor para o segmento escolhido, respeitando descadastro e base legal.' },
+  nutricao: { nome: 'Fluxos de nutrição', descricao: 'Inscreve quem entra no segmento dos fluxos ativos, gera o passo do dia e interrompe quando a pessoa responde, avança de etapa ou se descadastra.' },
 };
 const resumo = (r: Record<string, unknown> | null | undefined) => !r ? '—' : Object.entries(r).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${String(v)}`).join(' · ');
 

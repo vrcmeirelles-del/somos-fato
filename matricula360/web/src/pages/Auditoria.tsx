@@ -123,6 +123,18 @@ export function descreverEvento(e: Pick<EventoAuditoria, 'acao' | 'dados' | 'ent
     case 'implantacao.campus': return `Campus ${d.novo ? 'cadastrado' : 'atualizado'}${s('nome') ? `: ${s('nome')}` : ''}.`;
     case 'implantacao.curso': return `Curso ${d.novo ? 'cadastrado' : 'atualizado'}${s('nome') ? `: ${s('nome')}` : ''}.`;
     case 'demo.criar': return `Ambiente de demonstração criado (${s('oportunidades')} oportunidades fictícias).`;
+    // Marketing (migração 38)
+    case 'pagina.salvar': return `Página de captação salva (/p/${s('slug')})${s('publicada') === 'true' ? ', publicada' : ''}.`;
+    case 'segmento.salvar': return 'Segmento de público salvo.';
+    case 'disparo.salvar': return 'Rascunho de disparo salvo.';
+    case 'disparo.agendar': return 'Disparo aprovado e agendado.';
+    case 'disparo.cancelar': return 'Disparo cancelado antes do envio.';
+    case 'fluxo.salvar': return `Fluxo de nutrição salvo (${s('passos')} passos).`;
+    case 'fluxo.ativar': return `Fluxo de nutrição ${s('ativo') === 'true' ? 'ativado' : 'desativado'}.`;
+    case 'envios.configurar': return 'Configuração de envio de mensagens alterada.';
+    case 'envios.cancelar': return `Mensagens pendentes canceladas (${s('canceladas')}).`;
+    case 'descadastro.link': return `Titular se descadastrou pelo link da mensagem (${s('todos') === 'true' ? 'todos os canais' : s('canal')}).`;
+    case 'importacao.leads': return `Base importada: ${s('criados')} criados, ${s('existentes')} já existentes, ${s('ignorados')} ignorados.`;
     // Agente comercial, pré-matrícula e registro acadêmico (migração 37)
     case 'integracao.chave_criar': return `Chave de integração criada (${s('prefixo')}…).`;
     case 'integracao.chave_revogar': return `Chave de integração revogada (${s('prefixo')}…).`;

@@ -2,7 +2,7 @@
 // não há página de lista fingindo módulo pronto (critério de aceite da Fase 2).
 import {
   Activity, BarChart3, Landmark, Bot, Building, MessageCircleReply, Wallet, CalendarClock, CalendarDays, ClipboardList, FileCheck2, Gauge, MessagesSquare, PlugZap, BookOpen, Building2, ClipboardCheck, FileText, GraduationCap, HandCoins, HeartHandshake, KanbanSquare, KeyRound,
-  LayoutDashboard, LifeBuoy, Megaphone, RefreshCcw, Rocket, RotateCw, School, ScrollText, Settings, ShieldCheck, Target, Users, Workflow, type LucideIcon,
+  LayoutDashboard, LayoutTemplate, LifeBuoy, Send, Inbox, Megaphone, RefreshCcw, Rocket, RotateCw, School, ScrollText, Settings, ShieldCheck, Target, Users, Workflow, type LucideIcon,
 } from 'lucide-react';
 import type { Papel } from './tipos';
 
@@ -23,7 +23,11 @@ export const AMBIENTES: Ambiente[] = [
     { rotulo: 'Plano, objetivos e 5W2H', rota: (i) => `/ies/${i}/planejamento`, icone: Target, papeis: ['gestor', 'reitoria', 'coordenador'] },
   ] },
   { id: 'marketing', rotulo: 'Marketing e Captação', icone: Megaphone, itens: [
+    { rotulo: 'Desempenho de marketing', rota: (i) => `/ies/${i}/desempenho-marketing`, icone: BarChart3, papeis: ['gestor', 'coordenador', 'comercial'] },
+    { rotulo: 'Páginas de captação', rota: (i) => `/ies/${i}/paginas`, icone: LayoutTemplate, papeis: ['gestor', 'coordenador', 'comercial'] },
     { rotulo: 'Formulários de captação', rota: (i) => `/ies/${i}/formularios`, icone: ClipboardList, papeis: ['gestor'] },
+    { rotulo: 'Segmentos, disparos e fluxos', rota: (i) => `/ies/${i}/nutricao`, icone: Send, papeis: ['gestor', 'coordenador', 'comercial'] },
+    { rotulo: 'Envios e caixa de saída', rota: (i) => `/ies/${i}/envios`, icone: Inbox, papeis: ['gestor', 'coordenador', 'comercial'] },
     { rotulo: 'Escolas, visitas e feiras', rota: (i) => `/ies/${i}/campo`, icone: School, papeis: ['gestor', 'comercial', 'coordenador', 'reitoria'] },
     { rotulo: 'Eventos e visitas', rota: (i) => `/ies/${i}/eventos`, icone: CalendarDays, papeis: ['gestor', 'comercial', 'secretaria'] },
     { rotulo: 'Comunicação e réguas', rota: (i) => `/ies/${i}/comunicacao`, icone: MessagesSquare, papeis: ['gestor', 'comercial'] },
