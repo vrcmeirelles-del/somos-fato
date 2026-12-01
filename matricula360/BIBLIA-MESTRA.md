@@ -300,6 +300,23 @@ Decisão do responsável para o UNITOP: começar a campanha sem integrar o E-Orb
 4. **Pontuação do Playbook (§8)** como modelo opcional, por instituição. Continua proibido usar pontuação para decidir ingresso.
 5. **Fora da fase 1:** Colégio e cursos técnicos (dados de menores e outra estrutura de produto) e integração com o E-Orbit (fase 2).
 
+### 13.11 Marketing próprio: substituição do RD Station (migração 38, 01/12/2026)
+Decisão do responsável: substituir o RD Station.
+
+1. **Entram no sistema:**
+   - páginas de captação por blocos (`/p/<endereço>`);
+   - atribuição por UTM, gclid e fbclid, com ligação automática à campanha pelo código;
+   - segmentos;
+   - disparos aprovados pelo gestor;
+   - fluxos de nutrição com parada automática;
+   - caixa de saída única para régua, disparos e fluxos;
+   - descadastro por link;
+   - importação da base do RD com base legal explícita;
+   - relatório de desempenho com custo por lead e por matrícula.
+2. **A diretriz de envio externo continua valendo.** O padrão é simulação. O envio real só acontece com o modo integrador ligado pelo gestor e a chave de envio usada pelo n8n, dentro da janela de horário e pelo canal que a instituição autorizar e contratar.
+3. **Conversões para anúncios** (e-mail e telefone em SHA-256, com gclid e fbclid): desligadas por padrão e só para quem deu consentimento. Não há pixel de terceiros nas páginas.
+4. **Plano de corte e riscos:** docs/unitop/SUBSTITUICAO-RD-STATION.md. Interfaces: docs/unitop/API-INTEGRACAO.md, §7 e §8.
+
 ---
 
 # Anexo histórico — v0.1 integral

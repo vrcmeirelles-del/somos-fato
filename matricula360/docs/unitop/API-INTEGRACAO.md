@@ -242,3 +242,60 @@ A resposta do candidato reinicia o ciclo. O descadastro, a matrícula e a transf
    - contrato enviado;
    - matrícula efetivada.
 7. **Equipe:** usa Conversão e Matrículas → Registro acadêmico para registrar no E-Orbit, enviar o contrato e efetivar.
+
+## 7. Envio de mensagens (escopo `envio`, migração 38)
+
+Usado pelo n8n para tirar as mensagens da caixa de saída. Só funciona quando:
+- o gestor ligou o **modo integrador** em Envios;
+- a chamada acontece dentro da **janela de envio** configurada (horário de Brasília).
+
+### 7.1 `rpc_api_saida`: retirar um lote
+
+Parâmetros: `p_canal` (`email` ou `whatsapp`, opcional) e `p_limite` (1 a 200).
+
+Cada item traz:
+- `id`, `canal` e `origem` (régua, disparo ou fluxo);
+- `para`: e-mail, ou telefone no formato 55DDDNÚMERO;
+- `nome`, `assunto` e `corpo`, já com nome e curso preenchidos;
+- `caminho_descadastro` (`/descadastro#<código>`), que deve ser montado sobre o endereço público do site.
+
+O link de descadastro já vem substituído no `{{descadastro}}` do texto.
+
+Comportamento da fila:
+- a mensagem retirada fica **reservada** e não sai de novo no próximo lote;
+- se não houver resultado em 30 minutos, ela volta para a fila, até 3 tentativas;
+- antes de cada lote, o sistema confere de novo descadastro e contato válido.
+
+### 7.2 `rpc_api_saida_resultado`: devolver o resultado
+
+`p_itens` é uma lista com até 500 itens:
+
+```json
+[{ "id": 101, "status": "enviada", "id_externo": "<id do provedor>" },
+ { "id": 102, "status": "falhou", "erro": "timeout" },
+ { "id": 103, "status": "devolvida", "erro": "e-mail inexistente" },
+ { "id": 104, "evento": "aberta" }, { "id": 104, "evento": "clicada" }, { "id": 105, "evento": "descadastro" }]
+```
+
+Efeitos:
+- **`falhou`:** volta para a fila até a 3ª tentativa.
+- **`devolvida`:** marca o contato como inválido.
+- **`descadastro`:** vale para o canal da mensagem.
+
+## 8. Conversões para anúncios (escopo `conversoes`)
+
+### `rpc_api_conversoes`
+
+Parâmetro: `p_desde`, dentro dos últimos 90 dias.
+
+Devolve os eventos `lead`, `pre_matricula` e `matricula`, cada um com:
+- data e oportunidade;
+- valor de referência (mensalidade);
+- `gclid`, `fbclid`, `utm_source` e `utm_campaign`;
+- `email_sha256` e `telefone_sha256` (55DDDNÚMERO).
+
+Restrições:
+- só funciona com o compartilhamento ligado pelo gestor;
+- só inclui quem deu **consentimento**.
+
+O n8n envia esses eventos à API de conversões do Meta e às conversões offline do Google Ads. [Não verificado] Os formatos exigidos por cada plataforma devem ser conferidos na documentação delas.
