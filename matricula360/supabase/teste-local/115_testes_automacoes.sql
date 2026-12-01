@@ -3,8 +3,8 @@
 reset role;
 create temp table au (chave text primary key, v text);
 grant all on au to anon, authenticated;
-select teste.ok((select count(*) = 8 and count(*) filter (where not ativa) = 1 and bool_and(ativa or codigo = 'bloqueio_inadimplentes')
-                 from public.automacoes where ies_id = 1), 'IES com 8 regras; só o bloqueio de inadimplentes nasce desligado');
+select teste.ok((select count(*) = 10 and count(*) filter (where not ativa) = 1 and bool_and(ativa or codigo = 'bloqueio_inadimplentes')
+                 from public.automacoes where ies_id = 1), 'IES com 10 regras (inclui disparos e nutrição); só o bloqueio de inadimplentes nasce desligado');
 -- cenário: proposta vencida, caso sem responsável e vencido, pendência antiga (ing1 já tem de 70 dias, migração 30)
 insert into public.propostas(ies_id, oportunidade_id, desconto_pct, mensalidade_centavos, valor_final_centavos, validade, status, criado_por)
   select o.ies_id, o.id, 5, 100000, 95000, now() - interval '1 day', 'aprovada', teste.id('comercial_a')
@@ -37,7 +37,7 @@ set role authenticated;
 select set_config('request.jwt.claim.sub', teste.id('comercial_a')::text, false);
 select teste.erro($q$select public.rpc_automacoes(1)$q$, '42501', 'comercial não vê automações');
 select set_config('request.jwt.claim.sub', teste.id('reitoria_a')::text, false);
-select teste.ok((select jsonb_array_length(r->'regras') = 8 and not (r->>'pode_gerir')::boolean from (select public.rpc_automacoes(1) r) x), 'reitoria vê as regras sem poder mudar');
+select teste.ok((select jsonb_array_length(r->'regras') = 10 and not (r->>'pode_gerir')::boolean from (select public.rpc_automacoes(1) r) x), 'reitoria vê as regras sem poder mudar');
 select teste.erro($q$select public.rpc_configurar_automacao(1, 'bloqueio_inadimplentes', true)$q$, '42501', 'reitoria não liga automação');
 select set_config('request.jwt.claim.sub', teste.id('gestor_a')::text, false);
 select teste.erro($q$select public.rpc_configurar_automacao(1, 'bloqueio_inadimplentes', true, '{"dias_atraso": 0}')$q$, '22023', 'parâmetro fora do intervalo recusado');
