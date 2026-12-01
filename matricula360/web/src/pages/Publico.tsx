@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import { Campo, Chip, Mensagem } from '../components/ui';
 import { publico } from '../lib/api';
 import { lerBase64 } from '../lib/arquivo';
+import { prepararArquivo } from '../lib/imagem';
 import { moeda, rotulo } from '../lib/formato';
 import { useAcao, useCarregar } from '../lib/hooks';
 import { TextoContrato } from '../components/TextoContrato';
@@ -143,12 +144,12 @@ function PortalDocumentos({ token, fazer, enviando, recarga }: { token: string; 
               {i.documento?.status !== 'aprovado' && (
                 <label className="btn btn-sec btn-peq cursor-pointer"><FileUp className="h-3.5 w-3.5" aria-hidden />Enviar
                   <input type="file" className="sr-only" accept="application/pdf,image/jpeg,image/png" disabled={enviando} onChange={(e) => {
-                    const arq = e.target.files?.[0]; if (!arq) return;
-                    void fazer(async () => { await publico.enviarDocumento(token, x.oportunidade_id, i.tipo, arq.name, await lerBase64(arq)); return 'Documento enviado para análise.'; });
+                    const orig = e.target.files?.[0]; if (!orig) return;
+                    void fazer(async () => { const arq = await prepararArquivo(orig); await publico.enviarDocumento(token, x.oportunidade_id, i.tipo, arq.name, await lerBase64(arq)); return 'Documento enviado para análise.'; });
                   }} /></label>)}
             </li>))}</ul>
         </div>))}
-      <p className="nota">PDF, JPG ou PNG, até 3 MB.</p>
+      <p className="nota">PDF, JPG ou PNG, até 3 MB. No celular, você pode fotografar o documento: a foto é ajustada automaticamente.</p>
     </Secao>
   );
 }

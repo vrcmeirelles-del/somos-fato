@@ -2,14 +2,14 @@ import { CheckCircle2, Circle, Copy, Rocket, RotateCcw, UserPlus } from 'lucide-
 import { useState } from 'react';
 import { useSessao } from '../components/Layout';
 import { Campo, Cartao, Chip, Detalhes, Estado, Mensagem, Titulo, Vazio } from '../components/ui';
+import { TabelaCursos, linhaVazia } from '../components/TabelaCursos';
 import { api } from '../lib/api';
-import { centavos, dataHora, moeda, rotulo } from '../lib/formato';
+import { errosLinha, paraRpc, type LinhaCurso } from '../lib/cursosPlanilha';
+import { dataHora, moeda, rotulo } from '../lib/formato';
 import { useAcao, useCarregar } from '../lib/hooks';
 import type { ErroApi } from '../lib/supabase';
 
 const PAPEIS = ['gestor', 'reitoria', 'coordenador', 'comercial', 'secretaria', 'financeiro'];
-const TURNOS = ['matutino', 'vespertino', 'noturno', 'integral', 'ead'];
-const MODALIDADES = ['presencial', 'ead', 'semipresencial'];
 
 // Implantação de cliente: checklist, campus e cursos, convites da equipe; na demonstração, restaurar a carga e convite coletivo.
 export function Implantacao() {
@@ -20,8 +20,10 @@ export function Implantacao() {
   const acao = useAcao();
   const fazer = (fn: () => Promise<string>) => acao.executar(async () => { const t = await fn(); setRecarga((n) => n + 1); recarregarEstrutura(); return t; });
   const [campus, setCampus] = useState('');
-  const vc = { campus_id: '', nome: '', turno: 'noturno', modalidade: 'presencial', mensalidade: '', desconto_max_pct: '30' };
-  const [cur, setCur] = useState(vc);
+  const [campusCursos, setCampusCursos] = useState('');
+  const [cursos, setCursos] = useState<LinhaCurso[]>([linhaVazia()]);
+  const validas = cursos.filter((l) => l.nome.trim() || l.mensalidade.trim());
+  const comErro = validas.filter((l, k) => errosLinha(l, validas, k).length > 0).length;
   const vconv = { nome: '', email: '', papel: 'comercial', alvo: '', usos_max: '1', validade_dias: '7' };
   const [cv, setCv] = useState(vconv);
   const [link, setLink] = useState<string | null>(null);
@@ -92,17 +94,21 @@ export function Implantacao() {
                   <Campo rotulo="Novo campus"><input className="campo" required minLength={2} value={campus} onChange={(e) => setCampus(e.target.value)} /></Campo>
                   <button className="btn btn-sec btn-peq" disabled={acao.enviando}>Cadastrar campus</button>
                 </form>
-                <form className="grid gap-2 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); void fazer(async () => {
-                  await api.salvarCurso(ies!, { campus_id: Number(cur.campus_id), nome: cur.nome, turno: cur.turno, modalidade: cur.modalidade, mensalidade_centavos: centavos(cur.mensalidade), desconto_max_pct: Number(cur.desconto_max_pct) });
-                  setCur(vc); return 'Curso cadastrado.'; }); }}>
-                  <Campo rotulo="Campus"><select className="campo" required value={cur.campus_id} onChange={(e) => setCur({ ...cur, campus_id: e.target.value })}><option value="">Escolher…</option>{d.campus.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></Campo>
-                  <Campo rotulo="Curso" className="sm:col-span-2"><input className="campo" required minLength={2} value={cur.nome} onChange={(e) => setCur({ ...cur, nome: e.target.value })} /></Campo>
-                  <Campo rotulo="Turno"><select className="campo" value={cur.turno} onChange={(e) => setCur({ ...cur, turno: e.target.value })}>{TURNOS.map((t) => <option key={t} value={t}>{rotulo(t)}</option>)}</select></Campo>
-                  <Campo rotulo="Modalidade"><select className="campo" value={cur.modalidade} onChange={(e) => setCur({ ...cur, modalidade: e.target.value })}>{MODALIDADES.map((t) => <option key={t} value={t}>{rotulo(t)}</option>)}</select></Campo>
-                  <Campo rotulo="Mensalidade (R$)"><input className="campo" required inputMode="decimal" value={cur.mensalidade} onChange={(e) => setCur({ ...cur, mensalidade: e.target.value })} /></Campo>
-                  <Campo rotulo="Desconto máximo (%)"><input className="campo" type="number" min={0} max={100} value={cur.desconto_max_pct} onChange={(e) => setCur({ ...cur, desconto_max_pct: e.target.value })} /></Campo>
-                  <div className="sm:col-span-2 self-end"><button className="btn btn-sec btn-peq" disabled={acao.enviando}>Cadastrar curso</button></div>
-                </form>
+                <div className="lg:col-span-2">
+                  <Campo rotulo="Campus dos cursos"><select className="campo max-w-xs" value={campusCursos} onChange={(e) => setCampusCursos(e.target.value)}><option value="">Escolher…</option>{d.campus.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></Campo>
+                  <div className="mt-2"><TabelaCursos linhas={cursos} mudar={setCursos} /></div>
+                  <p className="nota mt-2">{validas.length} curso(s){comErro ? ` · ${comErro} com erro: corrija antes de cadastrar.` : ''}</p>
+                  <button className="btn btn-sec btn-peq mt-2" disabled={acao.enviando || !campusCursos || validas.length === 0 || comErro > 0}
+                    onClick={() => void fazer(async () => {
+                      let ok = 0; const falhas: LinhaCurso[] = []; const motivos: string[] = [];
+                      for (const l of validas) {
+                        try { await api.salvarCurso(ies!, { campus_id: Number(campusCursos), ...paraRpc(l) }); ok++; }
+                        catch (e) { falhas.push(l); motivos.push(`${l.nome}: ${(e as ErroApi).message ?? 'erro'}`); }
+                      }
+                      setCursos(falhas.length ? falhas : [linhaVazia()]);
+                      return `${ok} curso(s) cadastrado(s).${motivos.length ? ` Não cadastrados (ficaram na tabela): ${motivos.join('; ')}.` : ''}`;
+                    })}>Cadastrar {validas.length || ''} curso(s)</button>
+                </div>
               </div>)}
           </Cartao>
         </div>)}

@@ -1,6 +1,7 @@
 // Seções do CRM avançado na ficha da oportunidade (migração 10). Só aparecem quando o banco devolve os campos novos.
 import { AlertTriangle, ArrowRightLeft, CalendarClock, FileSignature, HandCoins, LifeBuoy, FileText, Gauge, Link2, MessageSquarePlus, ShieldQuestion, UserCog, Workflow } from 'lucide-react';
 import { baixarBase64, lerBase64 } from '../lib/arquivo';
+import { prepararArquivo } from '../lib/imagem';
 import { baixarTexto, comprovanteHtml, nomeComprovante } from '../lib/contrato';
 import { LinhaSolicitacao } from '../pages/Bolsas';
 import { CartaoCaso, MOTIVOS_CASO } from '../pages/SucessoAluno';
@@ -198,7 +199,7 @@ export function DocumentosNaFicha({ op, fazer, enviando }: { op: number; fazer: 
               <button className="btn btn-sec btn-peq" disabled={enviando} onClick={() => { const m = window.prompt('Motivo da recusa (o candidato verá):'); if (m) void f2(async () => { await api.revisarDocumento(i.documento!.id, 'recusado', m); return 'Documento recusado.'; }); }}>Recusar</button></>}</>}
           {i.documento?.status !== 'aprovado' && (
             <label className="btn btn-sec btn-peq cursor-pointer">Enviar<input type="file" className="sr-only" accept="application/pdf,image/jpeg,image/png" disabled={enviando} onChange={(e) => {
-              const arq = e.target.files?.[0]; if (!arq) return; void f2(async () => { await api.enviarDocumento(op, i.tipo, arq.name, await lerBase64(arq)); return 'Documento enviado.'; }); }} /></label>)}
+              const orig = e.target.files?.[0]; if (!orig) return; void f2(async () => { const arq = await prepararArquivo(orig); await api.enviarDocumento(op, i.tipo, arq.name, await lerBase64(arq)); return 'Documento enviado.'; }); }} /></label>)}
         </li>))}</ul>
     </section>
   );
