@@ -283,6 +283,23 @@ Para gestor e reitoria com abrangência da instituição. Mostra o consolidado d
 | Bloqueio por inadimplência | **desligada** | Bloqueia a rematrícula de inadimplente (padrão: 60 dias). Recomenda-se validação jurídica antes de ligar |
 | Limpeza técnica | ligada | Apaga códigos de confirmação expirados |
 
+### 13.10 Agente comercial externo e pré-matrícula sem integração acadêmica (migração 37, 01/12/2026)
+Decisão do responsável para o UNITOP: começar a campanha sem integrar o E-Orbit. A venda, a negociação, a coleta de dados e documentos e o acompanhamento ficam automatizados; a equipe faz o registro acadêmico manual e a formalização do contrato. O Playbook Comercial UNITOP 2.0 e a proposta "UNITOP Sales AI 1.0" passam a alimentar o Matrícula 360°.
+
+1. **Ajuste da diretriz 13.7.** A IA conversacional entra **fora** do núcleo, no canal de atendimento da instituição (Talos ou RD Conversas, orquestrado pelo n8n), e só age pela interface de integração com chave própria. O núcleo continua determinístico:
+   - preço, autonomia de desconto, etapa, pontuação, cadência e fila são calculados por regra no banco;
+   - acima da autonomia, a proposta vira decisão humana;
+   - o agente não vê documentos nem dados de cadastro;
+   - o agente pode ser desligado na hora pela instituição.
+   Ativar o agente em produção ainda depende de: fornecedor e contrato de tratamento de dados, avaliação jurídica, ensaio e implantação em degraus (docs/unitop/ESPECIFICACAO-AGENTE-COMERCIAL.md §5).
+2. **Formalização por instituição:** `contrato_online` (o aceite no portal é o contrato) ou `pre_matricula`. Na pré-matrícula, o aceite confirma o interesse com termo próprio, e a efetivação exige número de matrícula do sistema acadêmico, contrato assinado e as três validações.
+3. **Telas novas:**
+   - Governança → Agente comercial e integrações: chaves, autonomia, formalização, modelo de pontuação e ficha oficial dos cursos;
+   - Conversão e Matrículas → Registro acadêmico: fila e dossiê auditado;
+   - portal: cadastro completo com CEP.
+4. **Pontuação do Playbook (§8)** como modelo opcional, por instituição. Continua proibido usar pontuação para decidir ingresso.
+5. **Fora da fase 1:** Colégio e cursos técnicos (dados de menores e outra estrutura de produto) e integração com o E-Orbit (fase 2).
+
 ---
 
 # Anexo histórico — v0.1 integral
