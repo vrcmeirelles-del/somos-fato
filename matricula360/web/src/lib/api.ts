@@ -2,7 +2,7 @@
 import { criarCliente, type Cliente, type Config, ErroApi } from './supabase';
 import type {
   AcessosIes, Bi, Detalhe, Estrutura, Eu, EventoAuditoria, Fila, IesMaster, ItemOportunidade, Pagina, Pendencia, PropostaLista,
-  ResultadoMaim, StatusProposta, Etapa, Dimensao, Canal, Papel, Central, ItemAgenda, Permissoes, Exportacao, Planejamento, RegistroConcorrencia, Campanhas, Funis, FunilOportunidade, VersaoFunil, Performance, Recuperacao, Recuperavel, Academia, Relacionamento, Formulario, SolicitacaoTitular, DocumentosOp, Evento, Seletivo, Comunicacao, FormularioPublico, PortalDados, ItemChecklist, PortalSeletivo, PortalMatricula, Bolsas, PortalBolsas, Rematricula, PortalRematricula, Casos, Campo, LeadCampo, Pesquisas, PortalPesquisa, CriterioBanca, Banca, Aproveitamento, DisciplinaAproveitamento, Conversas, Financeiro, Polos, Egressos, Automacoes, BiExecutivo, Implantacao, Convite, ConvitePublico, DadosAceite, CodigoAceite, ComprovanteAceite, Agente, FilaRegistro, Dossie, PortalCadastro, Paginas, PaginaPublica, Segmentos, PreviaSegmento, FiltroSegmento, Disparo, Fluxo, Envios, Marketing, ResultadoImportacao, DescadastroPublico,
+  ResultadoMaim, StatusProposta, Etapa, Dimensao, Canal, Papel, Central, ItemAgenda, Permissoes, Exportacao, Planejamento, RegistroConcorrencia, Campanhas, Funis, FunilOportunidade, VersaoFunil, Performance, Recuperacao, Recuperavel, Academia, Relacionamento, Formulario, SolicitacaoTitular, DocumentosOp, Evento, Seletivo, Comunicacao, FormularioPublico, PortalDados, ItemChecklist, PortalSeletivo, PortalMatricula, Bolsas, PortalBolsas, Rematricula, PortalRematricula, Casos, Campo, LeadCampo, Pesquisas, PortalPesquisa, CriterioBanca, Banca, Aproveitamento, DisciplinaAproveitamento, Conversas, Financeiro, Polos, Egressos, Automacoes, BiExecutivo, Implantacao, Convite, ConvitePublico, DadosAceite, CodigoAceite, ComprovanteAceite, Agente, FilaRegistro, Dossie, PortalCadastro, Paginas, PaginaPublica, Segmentos, PreviaSegmento, FiltroSegmento, Disparo, Fluxo, Envios, Marketing, ResultadoImportacao, DescadastroPublico, Scripts,
 } from './tipos';
 
 let cliente: Cliente | null = null;
@@ -209,6 +209,11 @@ export const api = {
   executarAutomacoes: (ies: number) => c().rpc<Record<string, Record<string, unknown>>>('rpc_executar_automacoes', { p_ies: ies }),
   biExecutivo: (coorte: string, ies?: number[]) => c().rpc<BiExecutivo>('rpc_bi_executivo', { p_coorte: coorte, p_ies: ies ?? null }),
   implantacao: (ies: number) => c().rpc<Implantacao>('rpc_implantacao', { p_ies: ies }),
+  // migração 40: scripts de objeção
+  scripts: (ies: number, categoria?: string) => c().rpc<Scripts>('rpc_scripts', { p_ies: ies, p_categoria: categoria ?? null }),
+  salvarScript: (ies: number, dados: Record<string, unknown>, id?: number) => c().rpc<{ id: number }>('rpc_salvar_script', { p_ies: ies, p_dados: dados, p_id: id ?? null }),
+  aprovarScripts: (ies: number, ids?: number[], aprovar = true) => c().rpc<{ atualizados: number }>('rpc_aprovar_scripts', { p_ies: ies, p_ids: ids ?? null, p_aprovar: aprovar }),
+  usarScript: (op: number, script: number) => c().rpc<{ uso_id: number; objecao_id: number; texto: string }>('rpc_usar_script', { p_op: op, p_script: script }),
   // migração 38: marketing
   paginas: (ies: number) => c().rpc<Paginas>('rpc_paginas', { p_ies: ies }),
   salvarPagina: (ies: number, dados: Record<string, unknown>, id?: number) => c().rpc<{ id: number; slug: string }>('rpc_salvar_pagina', { p_ies: ies, p_dados: dados, p_id: id ?? null }),

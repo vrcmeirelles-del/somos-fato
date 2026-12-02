@@ -383,3 +383,9 @@ export interface Marketing { desde: string; ate: string; paginas: { slug: string
   envios: Record<string, number>; eventos: Record<string, number>; descadastros: number }
 export interface ResultadoImportacao { linhas: number; criados: number; existentes: number; ignorados: number; erros: { linha: number; motivo: string }[] }
 export interface DescadastroPublico { instituicao: string; canal: 'email' | 'whatsapp'; destino: string | null; descadastrado: boolean; todos: boolean }
+// Migração 40: scripts de objeção.
+export interface ScriptVenda { id: number; codigo: string; categoria: string; titulo: string; gatilhos: string[]; produtos: string[]; canais: string[];
+  objetivo: string | null; acolhimento: string | null; perguntas: string[]; resposta: string; evidencias: string | null; avanco: string | null; evitar: string | null;
+  referencia: string | null; padrao: boolean; ativo: boolean; versao: number; aprovado: boolean; aprovado_por: string | null; aprovado_em: string | null;
+  atualizado_em: string; usos: number; superadas: number; nao_superadas: number }
+export interface Scripts { pode_gerir: boolean; scripts: ScriptVenda[] }

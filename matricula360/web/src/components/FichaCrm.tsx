@@ -14,6 +14,7 @@ import { useCarregar } from '../lib/hooks';
 import type { ErroApi } from '../lib/supabase';
 import type { ComprovanteAceite, Detalhe, DisciplinaAproveitamento } from '../lib/tipos';
 import { useSessao } from './Layout';
+import { ScriptsSugeridos } from './ScriptsSugeridos';
 import { Campo, Chip } from './ui';
 
 type Fazer = (fn: () => Promise<string>) => Promise<void>;
@@ -104,6 +105,7 @@ export function Relacionamento({ d, fazer, enviando, podeEditar }: { d: Detalhe;
             <button className="btn btn-peq" disabled={enviando}>Registrar objeção</button>
           </form>
         )}
+        {podeEditar && <ScriptsSugeridos op={op} categoria={cat} fazer={fazer} enviando={enviando} />}
       </section>
     </div>
   );

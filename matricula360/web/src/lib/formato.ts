@@ -37,6 +37,7 @@ const ROTULOS: Record<string, string> = {
   pendente_aprovacao: 'Pendente de aprovação', aprovada: 'Aprovada', rejeitada: 'Rejeitada', aceita: 'Aceita', expirada: 'Expirada', substituida: 'Substituída',
   presencial: 'Presencial', semipresencial: 'Semipresencial', ead: 'EAD', noturno: 'Noturno', matutino: 'Matutino', vespertino: 'Vespertino', integral: 'Integral',
   agendamento: 'Agendamento', ligacao: 'Ligação', whatsapp_manual: 'WhatsApp (manual)', email_manual: 'E-mail (manual)', visita: 'Visita', reuniao: 'Reunião', anotacao: 'Anotação',
+  vou_pensar: 'Vou pensar', financiamento: 'Financiamento e bolsas', ead_qualidade: 'Qualidade do EaD', empregabilidade: 'Empregabilidade', graduacao_presencial: 'Graduação presencial', graduacao_ead: 'Graduação EaD', pos: 'Pós-graduação',
   preco: 'Preço', horario: 'Horário', distancia: 'Distância', documentacao: 'Documentação', concorrencia: 'Concorrência', credibilidade: 'Credibilidade', tempo: 'Tempo', familia: 'Família', outra: 'Outra',
   aberta: 'Aberta', superada: 'Superada', nao_superada: 'Não superada',
   ies: 'Instituição', campus: 'Campus',

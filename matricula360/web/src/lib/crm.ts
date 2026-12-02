@@ -2,7 +2,7 @@
 import type { Detalhe, Etapa } from './tipos';
 
 export const TIPOS_INTERACAO = ['ligacao', 'whatsapp_manual', 'email_manual', 'visita', 'reuniao', 'anotacao'] as const;
-export const CATEGORIAS_OBJECAO = ['preco', 'horario', 'distancia', 'documentacao', 'concorrencia', 'credibilidade', 'tempo', 'familia', 'outra'] as const;
+export const CATEGORIAS_OBJECAO = ['preco', 'vou_pensar', 'financiamento', 'horario', 'distancia', 'documentacao', 'concorrencia', 'credibilidade', 'ead_qualidade', 'empregabilidade', 'tempo', 'familia', 'outra'] as const;
 // Etapas em que o arrastar faz sentido (as demais exigem validações em Matrículas).
 export const ETAPAS_ARRASTAVEIS: Etapa[] = ['novo', 'contato', 'inscrito', 'pre_matricula', 'matricula_comercial', 'perdido'];
 

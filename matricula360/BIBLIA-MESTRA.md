@@ -317,6 +317,15 @@ Decisão do responsável: substituir o RD Station.
 3. **Conversões para anúncios** (e-mail e telefone em SHA-256, com gclid e fbclid): desligadas por padrão e só para quem deu consentimento. Não há pixel de terceiros nas páginas.
 4. **Plano de corte e riscos:** docs/unitop/SUBSTITUICAO-RD-STATION.md. Interfaces: docs/unitop/API-INTEGRACAO.md, §7 e §8.
 
+### 13.12 Scripts de objeção (migração 40, 02/12/2026)
+1. **Biblioteca de scripts.** São 26 scripts originais, com base no Playbook (§9, §11, §12 e §41), em 13 categorias de objeção. Quatro categorias são novas: "vou pensar", financiamento, qualidade do EaD e empregabilidade.
+2. **Estrutura fixa de cada script:** acolher → investigar (uma pergunta por vez) → responder → mostrar evidências → avançar, mais o que não dizer. Os dados de curso e condição ficam entre [colchetes] e são completados só com a ficha oficial.
+3. **Governança.**
+   - A equipe consulta e usa todos os scripts.
+   - Gestor e coordenação editam. Toda edição gera nova versão e volta a exigir aprovação.
+   - O agente de IA só recebe scripts aprovados pelo gestor.
+4. **Medição.** O uso fica ligado à objeção. Quando a objeção é marcada como superada ou não, o resultado entra na taxa de superação de cada script, que serve para revisar os roteiros com dados.
+
 ---
 
 # Anexo histórico — v0.1 integral

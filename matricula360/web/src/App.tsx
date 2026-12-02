@@ -30,6 +30,7 @@ import { Convite } from './pages/Convite';
 import { Implantacao } from './pages/Implantacao';
 import { AgenteComercial } from './pages/AgenteComercial';
 import { PaginasCaptacao } from './pages/PaginasCaptacao';
+import { Scripts } from './pages/Scripts';
 import { Nutricao } from './pages/Nutricao';
 import { Envios } from './pages/Envios';
 import { DesempenhoMarketing } from './pages/DesempenhoMarketing';
@@ -137,6 +138,7 @@ function Rotas({ eu, abrir, versao }: { eu: Eu; abrir: (id: number) => void; ver
       <Route path="/ies/:ies/implantacao" element={<ExigeIes><Implantacao /></ExigeIes>} />
       <Route path="/ies/:ies/agente" element={<ExigeIes><AgenteComercial /></ExigeIes>} />
       <Route path="/ies/:ies/paginas" element={<ExigeIes><PaginasCaptacao /></ExigeIes>} />
+      <Route path="/ies/:ies/scripts" element={<ExigeIes><Scripts /></ExigeIes>} />
       <Route path="/ies/:ies/nutricao" element={<ExigeIes><Nutricao /></ExigeIes>} />
       <Route path="/ies/:ies/envios" element={<ExigeIes><Envios /></ExigeIes>} />
       <Route path="/ies/:ies/desempenho-marketing" element={<ExigeIes><DesempenhoMarketing /></ExigeIes>} />

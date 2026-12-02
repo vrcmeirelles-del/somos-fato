@@ -299,3 +299,33 @@ Restrições:
 - só inclui quem deu **consentimento**.
 
 O n8n envia esses eventos à API de conversões do Meta e às conversões offline do Google Ads. [Não verificado] Os formatos exigidos por cada plataforma devem ser conferidos na documentação delas.
+
+## 9. Scripts de objeção (escopo `agente`, migração 40)
+
+### `rpc_api_scripts`
+
+Parâmetro: `p_categoria`, opcional. Categorias:
+
+`preco`, `vou_pensar`, `financiamento`, `horario`, `distancia`, `documentacao`, `concorrencia`, `credibilidade`, `ead_qualidade`, `empregabilidade`, `tempo`, `familia`, `outra`.
+
+Devolve **só os scripts aprovados pelo gestor** e disponíveis no WhatsApp. Cada script traz:
+- frases típicas do candidato;
+- objetivo;
+- acolhimento;
+- perguntas de investigação;
+- resposta;
+- evidências a mostrar;
+- pergunta de avanço;
+- o que não dizer.
+
+Uso pelo agente:
+- completar os `[colchetes]` **apenas** com a ficha oficial do curso (`rpc_api_ofertas`);
+- se faltar o dado, transferir para a equipe.
+
+Para registrar o uso e medir a taxa de superação, envie o `script_id` em `rpc_api_registrar`:
+
+```json
+{ "objecao": { "categoria": "preco", "descricao": "Achou caro", "script_id": 12 } }
+```
+
+O resultado (superada ou não) vem do tratamento da objeção pela equipe.

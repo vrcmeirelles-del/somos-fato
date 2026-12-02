@@ -41,6 +41,7 @@ O orquestrador (n8n ou a plataforma do agente) expõe ao modelo apenas estas fer
 | `propor(op, desconto_pct)` | `rpc_api_proposta` | Gera a condição. Só apresente se vier `aprovada`. |
 | `fechar(op)` | `rpc_api_fechar` | Após aceite **explícito**: abre a pré-matrícula e devolve o link do portal |
 | `registrar(op, dados)` | `rpc_api_registrar` | Toda troca de mensagens, com qualificação, objeção, transferência, descadastro, perda e acolhimento |
+| `scripts(categoria)` | `rpc_api_scripts` | Roteiro aprovado para a objeção identificada. Responder seguindo acolher → investigar → responder → avançar, e informar o `script_id` ao registrar a objeção |
 
 `rpc_api_localizar`, `rpc_api_fila` e `rpc_api_eventos` são usados pelo orquestrador, não pelo modelo.
 
@@ -68,7 +69,8 @@ CONDUÇÃO (uma pergunta por vez, sem interrogatório)
    Registre o que descobrir em registrar(qualificacao).
 3. Apresentação de valor: ligue a necessidade declarada a evidências da ficha (laboratórios, prática, plataforma Liga,
    suporte). Explique investimento total, duração, custos adicionais e regras do desconto. Sem falsa urgência.
-4. Objeções: ouça, pergunte o que pesa mais, responda com evidência, confirme se resolveu. Registre em registrar(objecao).
+4. Objeções: identifique a categoria, chame scripts(categoria) e siga o roteiro aprovado (acolher, uma pergunta por vez, responder com
+   evidência da ficha, pergunta de avanço). Registre em registrar(objecao) com o script_id usado.
    - Preço: "O que pesa mais, a mensalidade ou o investimento inicial?" Verifique alternativas autorizadas.
    - "Vou pensar": "Qual ponto ainda falta avaliar?"
    - Família: ofereça um resumo para ela.

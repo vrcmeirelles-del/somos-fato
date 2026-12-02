@@ -123,6 +123,10 @@ export function descreverEvento(e: Pick<EventoAuditoria, 'acao' | 'dados' | 'ent
     case 'implantacao.campus': return `Campus ${d.novo ? 'cadastrado' : 'atualizado'}${s('nome') ? `: ${s('nome')}` : ''}.`;
     case 'implantacao.curso': return `Curso ${d.novo ? 'cadastrado' : 'atualizado'}${s('nome') ? `: ${s('nome')}` : ''}.`;
     case 'demo.criar': return `Ambiente de demonstração criado (${s('oportunidades')} oportunidades fictícias).`;
+    // Scripts de objeção (migração 40)
+    case 'script.salvar': return 'Script de objeção salvo (aguarda aprovação).';
+    case 'script.aprovar': return `${s('aprovar') === 'false' ? 'Aprovação retirada de' : 'Aprovados'} ${s('quantidade')} script(s) de objeção.`;
+    case 'script.usar': return 'Script de objeção usado no atendimento.';
     // Marketing (migração 38)
     case 'pagina.salvar': return `Página de captação salva (/p/${s('slug')})${s('publicada') === 'true' ? ', publicada' : ''}.`;
     case 'segmento.salvar': return 'Segmento de público salvo.';
