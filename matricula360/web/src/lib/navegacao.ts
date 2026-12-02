@@ -3,6 +3,7 @@
 import {
   Activity, BarChart3, Landmark, Bot, Building, MessageCircleReply, Wallet, CalendarClock, CalendarDays, ClipboardList, FileCheck2, Gauge, MessagesSquare, PlugZap, BookOpen, Building2, ClipboardCheck, FileText, GraduationCap, HandCoins, HeartHandshake, KanbanSquare, KeyRound,
   LayoutDashboard, LayoutTemplate, LifeBuoy, Send, Inbox, MessageSquareQuote, Megaphone, RefreshCcw, Rocket, RotateCw, School, ScrollText, Settings, ShieldCheck, Target, Users, Workflow, type LucideIcon,
+  Star,
 } from 'lucide-react';
 import type { Papel } from './tipos';
 
@@ -28,6 +29,7 @@ export const AMBIENTES: Ambiente[] = [
     { rotulo: 'Formulários de captação', rota: (i) => `/ies/${i}/formularios`, icone: ClipboardList, papeis: ['gestor'] },
     { rotulo: 'Segmentos, disparos e fluxos', rota: (i) => `/ies/${i}/nutricao`, icone: Send, papeis: ['gestor', 'coordenador', 'comercial'] },
     { rotulo: 'Envios e caixa de saída', rota: (i) => `/ies/${i}/envios`, icone: Inbox, papeis: ['gestor', 'coordenador', 'comercial'] },
+    { rotulo: 'Reputação online', rota: (i) => `/ies/${i}/reputacao`, icone: Star, papeis: ['gestor', 'coordenador', 'comercial'] },
     { rotulo: 'Escolas, visitas e feiras', rota: (i) => `/ies/${i}/campo`, icone: School, papeis: ['gestor', 'comercial', 'coordenador', 'reitoria'] },
     { rotulo: 'Eventos e visitas', rota: (i) => `/ies/${i}/eventos`, icone: CalendarDays, papeis: ['gestor', 'comercial', 'secretaria'] },
     { rotulo: 'Comunicação e réguas', rota: (i) => `/ies/${i}/comunicacao`, icone: MessagesSquare, papeis: ['gestor', 'comercial'] },

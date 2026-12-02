@@ -326,6 +326,12 @@ Decisão do responsável: substituir o RD Station.
    - O agente de IA só recebe scripts aprovados pelo gestor.
 4. **Medição.** O uso fica ligado à objeção. Quando a objeção é marcada como superada ou não, o resultado entra na taxa de superação de cada script, que serve para revisar os roteiros com dados.
 
+### 13.13 Scripts de situação e reputação online (migração 41, 02/12/2026)
+1. **Quatro scripts de situação** entram na biblioteca de cada instituição (30 no total): visualizou e não respondeu; quem decide não responde; ameaça de avaliação negativa em troca de desconto; resposta a reclamação pública. Regra fixa: desconto nunca é trocado por avaliação, e a resposta pública não expõe dados do titular.
+2. **Convite para avaliar no Google.** Toda resposta de pesquisa de aluno ou ingressante gera o convite, qualquer que seja a nota. Não há filtro por satisfação (review gating) [Não verificado: conferir a política vigente do Google]. O convite sai pela caixa de saída (simulado até o envio real ser ligado), com descadastro obrigatório, base legal e no máximo um por pessoa a cada 180 dias. Sem link configurado, ninguém é convidado.
+3. **Nota baixa vira atendimento.** Nota até o limite (padrão 6) abre caso de prioridade alta para aluno (ou anota no caso já aberto) e tarefa de contato para candidato em negociação. É um fluxo paralelo: não bloqueia nem substitui o convite.
+4. **Governança.** Gestor configura link, canal, texto e nota de alerta (auditado). Equipe comercial e coordenação veem o resumo de 90 dias e as notas baixas em aberto. A regra "Reputação online" roda nas automações horárias e pode ser desligada.
+
 ---
 
 # Anexo histórico — v0.1 integral

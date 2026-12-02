@@ -18,6 +18,7 @@ export const REGRAS: Record<string, { nome: string; descricao: string; parametro
   limpeza_tecnica: { nome: 'Limpeza técnica', descricao: 'Apaga códigos de confirmação expirados.' },
   disparos: { nome: 'Disparos agendados', descricao: 'Na hora marcada, gera as mensagens dos disparos aprovados pelo gestor para o segmento escolhido, respeitando descadastro e base legal.' },
   nutricao: { nome: 'Fluxos de nutrição', descricao: 'Inscreve quem entra no segmento dos fluxos ativos, gera o passo do dia e interrompe quando a pessoa responde, avança de etapa ou se descadastra.' },
+  reputacao: { nome: 'Reputação online', descricao: 'A cada resposta de pesquisa de aluno ou ingressante, envia o convite para avaliar no Google a todas as notas (sem filtro por satisfação) e abre caso ou tarefa quando a nota é baixa.' },
 };
 const resumo = (r: Record<string, unknown> | null | undefined) => !r ? '—' : Object.entries(r).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${String(v)}`).join(' · ');
 

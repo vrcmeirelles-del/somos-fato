@@ -33,6 +33,7 @@ import { PaginasCaptacao } from './pages/PaginasCaptacao';
 import { Scripts } from './pages/Scripts';
 import { Nutricao } from './pages/Nutricao';
 import { Envios } from './pages/Envios';
+import { ReputacaoOnline } from './pages/Reputacao';
 import { DesempenhoMarketing } from './pages/DesempenhoMarketing';
 import { RegistroAcademico } from './pages/RegistroAcademico';
 import { Conversas, EgressosPagina, FinanceiroAlunos, Polos } from './pages/OndaC';
@@ -140,6 +141,7 @@ function Rotas({ eu, abrir, versao }: { eu: Eu; abrir: (id: number) => void; ver
       <Route path="/ies/:ies/paginas" element={<ExigeIes><PaginasCaptacao /></ExigeIes>} />
       <Route path="/ies/:ies/scripts" element={<ExigeIes><Scripts /></ExigeIes>} />
       <Route path="/ies/:ies/nutricao" element={<ExigeIes><Nutricao /></ExigeIes>} />
+      <Route path="/ies/:ies/reputacao" element={<ExigeIes><ReputacaoOnline abrirDetalhe={abrir} /></ExigeIes>} />
       <Route path="/ies/:ies/envios" element={<ExigeIes><Envios /></ExigeIes>} />
       <Route path="/ies/:ies/desempenho-marketing" element={<ExigeIes><DesempenhoMarketing /></ExigeIes>} />
       <Route path="/ies/:ies/registro-academico" element={<ExigeIes><RegistroAcademico abrirDetalhe={abrir} /></ExigeIes>} />

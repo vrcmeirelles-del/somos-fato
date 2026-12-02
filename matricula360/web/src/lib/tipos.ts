@@ -389,3 +389,8 @@ export interface ScriptVenda { id: number; codigo: string; categoria: string; ti
   referencia: string | null; padrao: boolean; ativo: boolean; versao: number; aprovado: boolean; aprovado_por: string | null; aprovado_em: string | null;
   atualizado_em: string; usos: number; superadas: number; nao_superadas: number }
 export interface Scripts { pode_gerir: boolean; scripts: ScriptVenda[] }
+// migração 41: reputação online (convite para avaliar a todas as notas; nota baixa vira caso ou tarefa)
+export interface Reputacao { avaliacao_link: string | null; avaliacao_canal: 'whatsapp' | 'email'; avaliacao_texto: string; avaliacao_nota_alerta: number;
+  pode_gerir: boolean; automacao_ativa: boolean;
+  ultimos_90d: { respostas: number; convites: number; sem_link: number; bloqueados: number; alertas: number; promotores: number; neutros: number; detratores: number };
+  alertas_abertos: { oportunidade_id: number; nps: number; em: string; tipo: 'caso' | 'tarefa' }[] }

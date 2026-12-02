@@ -136,6 +136,7 @@ export function descreverEvento(e: Pick<EventoAuditoria, 'acao' | 'dados' | 'ent
     case 'fluxo.salvar': return `Fluxo de nutrição salvo (${s('passos')} passos).`;
     case 'fluxo.ativar': return `Fluxo de nutrição ${s('ativo') === 'true' ? 'ativado' : 'desativado'}.`;
     case 'envios.configurar': return 'Configuração de envio de mensagens alterada.';
+    case 'reputacao.configurar': return 'Configuração da reputação online alterada (link, canal ou nota de alerta).';
     case 'envios.cancelar': return `Mensagens pendentes canceladas (${s('canceladas')}).`;
     case 'descadastro.link': return `Titular se descadastrou pelo link da mensagem (${s('todos') === 'true' ? 'todos os canais' : s('canal')}).`;
     case 'importacao.leads': return `Base importada: ${s('criados')} criados, ${s('existentes')} já existentes, ${s('ignorados')} ignorados.`;

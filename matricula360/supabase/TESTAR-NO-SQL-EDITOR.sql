@@ -2072,8 +2072,8 @@ update public.oportunidades set etapa = 'perdido', motivo_perda = 'Escolheu outr
   execute $x$ reset role $x$;
   execute $x$ create temp table au (chave text primary key, v text) $x$;
   execute $x$ grant all on au to anon, authenticated $x$;
-  execute $x$ select teste.ok((select count(*) = 10 and count(*) filter (where not ativa) = 1 and bool_and(ativa or codigo = 'bloqueio_inadimplentes')
-                 from public.automacoes where ies_id = 1), 'IES com 10 regras (inclui disparos e nutrição); só o bloqueio de inadimplentes nasce desligado') $x$;
+  execute $x$ select teste.ok((select count(*) = 11 and count(*) filter (where not ativa) = 1 and bool_and(ativa or codigo = 'bloqueio_inadimplentes')
+                 from public.automacoes where ies_id = 1), 'IES com 11 regras (inclui disparos, nutrição e reputação); só o bloqueio de inadimplentes nasce desligado') $x$;
   execute $x$ insert into public.propostas(ies_id, oportunidade_id, desconto_pct, mensalidade_centavos, valor_final_centavos, validade, status, criado_por)
   select o.ies_id, o.id, 5, 100000, 95000, now() - interval '1 day', 'aprovada', teste.id('comercial_a')
     from public.oportunidades o where o.ies_id = 1 and o.etapa in ('contato','inscrito') and not exists (select 1 from public.propostas p where p.oportunidade_id = o.id and p.status in ('aprovada','pendente_aprovacao')) order by o.id limit 1 $x$;
@@ -2100,7 +2100,7 @@ update public.oportunidades set etapa = 'perdido', motivo_perda = 'Escolheu outr
   execute $x$ select set_config('request.jwt.claim.sub', teste.id('comercial_a')::text, false) $x$;
   execute $x$ select teste.erro($q$select public.rpc_automacoes(1)$q$, '42501', 'comercial não vê automações') $x$;
   execute $x$ select set_config('request.jwt.claim.sub', teste.id('reitoria_a')::text, false) $x$;
-  execute $x$ select teste.ok((select jsonb_array_length(r->'regras') = 10 and not (r->>'pode_gerir')::boolean from (select public.rpc_automacoes(1) r) x), 'reitoria vê as regras sem poder mudar') $x$;
+  execute $x$ select teste.ok((select jsonb_array_length(r->'regras') = 11 and not (r->>'pode_gerir')::boolean from (select public.rpc_automacoes(1) r) x), 'reitoria vê as regras sem poder mudar') $x$;
   execute $x$ select teste.erro($q$select public.rpc_configurar_automacao(1, 'bloqueio_inadimplentes', true)$q$, '42501', 'reitoria não liga automação') $x$;
   execute $x$ select set_config('request.jwt.claim.sub', teste.id('gestor_a')::text, false) $x$;
   execute $x$ select teste.erro($q$select public.rpc_configurar_automacao(1, 'bloqueio_inadimplentes', true, '{"dias_atraso": 0}')$q$, '22023', 'parâmetro fora do intervalo recusado') $x$;
@@ -2718,6 +2718,81 @@ select 1, 1, id, 'vestibular', '2027.1', '{"canal":"facebook"}'::jsonb from publ
   execute $x$ select set_config('request.jwt.claim.sub', teste.id('gestor_a')::text, false) $x$;
   execute $x$ select public.rpc_configurar_agente(1, '{"agente_ativo":false}') $x$;
   execute $x$ reset role $x$;
+  execute $x$ reset role $x$;
+  execute $x$ create temp table rp (chave text primary key, v text) $x$;
+  execute $x$ grant all on rp to anon, authenticated $x$;
+  execute $x$ select teste.ok((select count(*) = 4 from public.scripts_venda where ies_id = 1 and codigo in ('visualizou-sem-resposta','decisor-nao-responde','ameaca-avaliacao','reclamacao-publica')),
+  'quatro scripts de situação em cada instituição') $x$;
+  execute $x$ select teste.ok((select resposta not ilike '%não avalie%' and evitar ilike '%desconto em troca de avaliação%' from public.scripts_venda where ies_id = 1 and codigo = 'ameaca-avaliacao'),
+  'script de ameaça de avaliação não troca desconto por avaliação') $x$;
+  execute $x$ insert into public.pessoas(ies_id, nome, email, telefone, base_legal, origem) values
+  (1, 'Rita Reputação (fictícia)', 'rita.rep@exemplo.invalid', '11944440001', 'consentimento', 'teste'),
+  (1, 'Saulo Reputação (fictício)', 'saulo.rep@exemplo.invalid', '11944440002', 'consentimento', 'teste'),
+  (1, 'Tina Reputação (fictícia)', 'tina.rep@exemplo.invalid', '11944440003', 'consentimento', 'teste') $x$;
+  execute $x$ insert into public.oportunidades(ies_id, curso_id, pessoa_id, forma_ingresso, coorte, etapa, confirmada_em, responsavel_id)
+select 1, 1, id, 'vestibular', '2026.2', case when email like 'rita%' then 'confirmado' else 'contato' end,
+       case when email like 'rita%' then now() end, teste.id('comercial_a')
+  from public.pessoas where email in ('rita.rep@exemplo.invalid','saulo.rep@exemplo.invalid','tina.rep@exemplo.invalid') $x$;
+  execute $x$ insert into rp select 'rita', o.id::text from public.oportunidades o join public.pessoas p on p.id = o.pessoa_id where p.email = 'rita.rep@exemplo.invalid' $x$;
+  execute $x$ insert into rp select 'saulo', o.id::text from public.oportunidades o join public.pessoas p on p.id = o.pessoa_id where p.email = 'saulo.rep@exemplo.invalid' $x$;
+  execute $x$ insert into rp select 'tina', o.id::text from public.oportunidades o join public.pessoas p on p.id = o.pessoa_id where p.email = 'tina.rep@exemplo.invalid' $x$;
+  execute $x$ insert into public.pesquisas(ies_id, nome, publico, perguntas, status) values
+  (1, 'Satisfação dos alunos (teste 41)', 'aluno', '[{"id":"nps","tipo":"nps","texto":"Nota de 0 a 10"}]', 'ativa'),
+  (1, 'Atendimento a candidatos (teste 41)', 'candidato', '[{"id":"nps","tipo":"nps","texto":"Nota de 0 a 10"}]', 'ativa') $x$;
+  execute $x$ insert into rp select 'p_aluno', id::text from public.pesquisas where nome = 'Satisfação dos alunos (teste 41)' $x$;
+  execute $x$ insert into rp select 'p_cand', id::text from public.pesquisas where nome = 'Atendimento a candidatos (teste 41)' $x$;
+  execute $x$ insert into public.respostas_pesquisa(pesquisa_id, oportunidade_id, respostas, nps) values
+  ((select v::bigint from rp where chave = 'p_aluno'), (select v::bigint from rp where chave = 'rita'), '{"nps":"3"}', 3),
+  ((select v::bigint from rp where chave = 'p_aluno'), (select v::bigint from rp where chave = 'saulo'), '{"nps":"10"}', 10),
+  ((select v::bigint from rp where chave = 'p_cand'), (select v::bigint from rp where chave = 'tina'), '{"nps":"4"}', 4) $x$;
+  execute $x$ select privado.auto_reputacao(1) $x$;
+  execute $x$ select teste.ok((select count(*) = 2 from public.reputacao_respostas where ies_id = 1 and convite = 'sem_link')
+            and (select convite = 'fora_do_publico' from public.reputacao_respostas where oportunidade_id = (select v::bigint from rp where chave = 'tina')),
+  'sem link configurado não há convite; pesquisa de candidato fica fora do convite') $x$;
+  execute $x$ select teste.ok((select caso_id is not null from public.reputacao_respostas where oportunidade_id = (select v::bigint from rp where chave = 'rita'))
+            and (select c.origem = 'automacao' and c.prioridade = 'alta' from public.casos c join public.reputacao_respostas r on r.caso_id = c.id where r.oportunidade_id = (select v::bigint from rp where chave = 'rita')),
+  'aluno com nota 3 vira caso de prioridade alta') $x$;
+  execute $x$ select teste.ok((select t.tipo = 'agendamento' and t.status = 'aberta' from public.tarefas t join public.reputacao_respostas r on r.tarefa_id = t.id where r.oportunidade_id = (select v::bigint from rp where chave = 'tina')),
+  'candidato com nota 4 vira tarefa para o responsável') $x$;
+  execute $x$ select teste.ok((privado.auto_reputacao(1)->>'respostas')::int = 0, 'respostas processadas não se repetem') $x$;
+  execute $x$ insert into public.pesquisas(ies_id, nome, publico, perguntas, status) values (1, 'Pulso do semestre (teste 41)', 'aluno', '[{"id":"nps","tipo":"nps","texto":"Nota"}]', 'ativa') $x$;
+  execute $x$ insert into public.respostas_pesquisa(pesquisa_id, oportunidade_id, respostas, nps)
+values ((select id from public.pesquisas where nome = 'Pulso do semestre (teste 41)'), (select v::bigint from rp where chave = 'rita'), '{"nps":"2"}', 2) $x$;
+  execute $x$ insert into rp select 'segunda', privado.auto_reputacao(1)::text $x$;
+  execute $x$ select teste.ok((select (v::jsonb->>'alertas')::int = 1 from rp where chave = 'segunda')
+            and (select count(*) = 1 from public.casos where oportunidade_id = (select v::bigint from rp where chave = 'rita') and status in ('aberto','em_atendimento'))
+            and (select count(*) >= 1 from public.casos_eventos e join public.casos c on c.id = e.caso_id where c.oportunidade_id = (select v::bigint from rp where chave = 'rita') and e.tipo = 'nota'),
+  'segunda nota baixa entra no caso já aberto, sem duplicar') $x$;
+  execute $x$ set role authenticated $x$;
+  execute $x$ select set_config('request.jwt.claims', '', false) $x$;
+  execute $x$ select set_config('request.jwt.claim.sub', teste.id('comercial_a')::text, false) $x$;
+  execute $x$ select teste.ok((public.rpc_reputacao(1)->>'pode_gerir')::boolean is false, 'comercial vê a reputação, sem configurar') $x$;
+  execute $x$ select teste.erro($q$select public.rpc_configurar_reputacao(1, '{"avaliacao_link":"https://g.page/r/teste/review"}')$q$, '42501', 'comercial não configura o link') $x$;
+  execute $x$ select set_config('request.jwt.claim.sub', teste.id('gestor_a')::text, false) $x$;
+  execute $x$ select teste.erro($q$select public.rpc_configurar_reputacao(1, '{"avaliacao_link":"http://inseguro.exemplo"}')$q$, '22023', 'link sem https recusado') $x$;
+  execute $x$ select teste.erro($q$select public.rpc_configurar_reputacao(1, '{"avaliacao_texto":"Texto sem o link e sem a saída da lista, longo o bastante."}')$q$, '22023', 'texto sem {{link_avaliacao}} e {{descadastro}} recusado') $x$;
+  execute $x$ select public.rpc_configurar_reputacao(1, '{"avaliacao_link":"https://g.page/r/exemplo-ficticio/review","avaliacao_canal":"whatsapp"}') $x$;
+  execute $x$ reset role $x$;
+  execute $x$ delete from public.reputacao_respostas where oportunidade_id in (select v::bigint from rp where chave in ('rita','saulo','tina')) $x$;
+  execute $x$ delete from public.respostas_pesquisa where pesquisa_id = (select id from public.pesquisas where nome = 'Pulso do semestre (teste 41)') $x$;
+  execute $x$ select privado.auto_reputacao(1) $x$;
+  execute $x$ select teste.ok((select bool_and(convite in ('simulado','na_fila')) and count(*) = 2 from public.reputacao_respostas where oportunidade_id in (select v::bigint from rp where chave in ('rita','saulo'))),
+  'convite para avaliar vai à nota 3 e à nota 10 (sem convite seletivo)') $x$;
+  execute $x$ select teste.ok((select count(*) = 2 and bool_and(corpo like '%https://g.page/r/exemplo-ficticio/review%' and corpo not like '%{{link%' and origem = 'reputacao')
+                   from public.mensagens where oportunidade_id in (select v::bigint from rp where chave in ('rita','saulo')) and origem = 'reputacao'),
+  'mensagem na caixa de saída com o link') $x$;
+  execute $x$ insert into public.pesquisas(ies_id, nome, publico, perguntas, status) values (1, 'Segunda pesquisa (teste 41)', 'aluno', '[{"id":"nps","tipo":"nps","texto":"Nota"}]', 'ativa') $x$;
+  execute $x$ insert into public.respostas_pesquisa(pesquisa_id, oportunidade_id, respostas, nps)
+values ((select id from public.pesquisas where nome = 'Segunda pesquisa (teste 41)'), (select v::bigint from rp where chave = 'saulo'), '{"nps":"9"}', 9) $x$;
+  execute $x$ select privado.auto_reputacao(1) $x$;
+  execute $x$ select teste.ok((select convite = 'ja_convidado' from public.reputacao_respostas r join public.respostas_pesquisa x on x.id = r.resposta_id
+                  join public.pesquisas p on p.id = x.pesquisa_id where p.nome = 'Segunda pesquisa (teste 41)'), 'a mesma pessoa não é convidada de novo em 180 dias') $x$;
+  execute $x$ set role authenticated $x$;
+  execute $x$ select set_config('request.jwt.claim.sub', teste.id('gestor_a')::text, false) $x$;
+  execute $x$ select teste.ok((select (r->'ultimos_90d'->>'convites')::int >= 2 and (r->'ultimos_90d'->>'detratores')::int >= 2 and jsonb_array_length(r->'alertas_abertos') >= 1
+                   from (select public.rpc_reputacao(1) r) x), 'resumo da reputação com convites, detratores e alertas abertos') $x$;
+  execute $x$ reset role $x$;
+  execute $x$ select teste.ok((select r->'1' ? 'reputacao' from (select privado.executar_automacoes(1, 'manual') r) x), 'regra de reputação roda nas automações') $x$;
   execute $x$ reset role $x$;
   select count(*) into n from teste.resultado;
   raise exception 'RESULTADO: % verificações aprovadas, 0 falhas (tudo desfeito; nada ficou gravado)', n;
