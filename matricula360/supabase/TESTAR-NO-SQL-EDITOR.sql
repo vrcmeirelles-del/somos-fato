@@ -2794,6 +2794,44 @@ values ((select id from public.pesquisas where nome = 'Segunda pesquisa (teste 4
   execute $x$ reset role $x$;
   execute $x$ select teste.ok((select r->'1' ? 'reputacao' from (select privado.executar_automacoes(1, 'manual') r) x), 'regra de reputação roda nas automações') $x$;
   execute $x$ reset role $x$;
+  execute $x$ create temp table dr (chave text primary key, v text) $x$;
+  execute $x$ grant all on dr to anon, authenticated $x$;
+  execute $x$ set role authenticated $x$;
+  execute $x$ select set_config('request.jwt.claims', '', false) $x$;
+  execute $x$ select set_config('request.jwt.claim.sub', teste.id('master')::text, false) $x$;
+  execute $x$ insert into dr select 'ies', public.rpc_master_criar_demo('Demonstração 42 (fictícia)')->>'ies_id' $x$;
+  execute $x$ reset role $x$;
+  execute $x$ select teste.ok((select avaliacao_link like 'https://exemplo.invalid/%' and envio_modo = 'simulacao' from public.ies where id = (select v::bigint from dr)),
+  'demonstração com link de avaliação fictício e envio em simulação') $x$;
+  execute $x$ select teste.ok((select count(*) >= 40 from public.reputacao_respostas r join public.respostas_pesquisa rp on rp.id = r.resposta_id
+                   join public.pesquisas p on p.id = rp.pesquisa_id where r.ies_id = (select v::bigint from dr) and p.publico in ('aluno','ingressante')),
+  'respostas de alunos e ingressantes processadas') $x$;
+  execute $x$ select teste.ok((select count(*) filter (where r.convite = 'simulado') >= 30 and count(*) filter (where r.convite = 'simulado' and r.nps <= 6) >= 3
+                   from public.reputacao_respostas r where r.ies_id = (select v::bigint from dr)),
+  'convites simulados também para notas baixas (sem convite seletivo)') $x$;
+  execute $x$ select teste.ok((select bool_and(m.status in ('simulada','bloqueada')) from public.mensagens m where m.ies_id = (select v::bigint from dr) and m.origem = 'reputacao'),
+  'nenhum convite sai: só simulados ou bloqueados') $x$;
+  execute $x$ select teste.ok((select count(*) filter (where caso_id is not null) >= 3 and count(*) filter (where tarefa_id is not null) >= 1 from public.reputacao_respostas where ies_id = (select v::bigint from dr)),
+  'notas baixas viram casos (alunos) e tarefas (candidatos)') $x$;
+  execute $x$ select teste.ok((select count(distinct c.status) >= 3 from public.casos c join public.reputacao_respostas r on r.caso_id = c.id where r.ies_id = (select v::bigint from dr)),
+  'atendimentos em estados diferentes (aberto, em atendimento, resolvido)') $x$;
+  execute $x$ select teste.ok((select min(processado_em) < now() - interval '10 days' from public.reputacao_respostas where ies_id = (select v::bigint from dr)),
+  'respostas distribuídas nas últimas semanas') $x$;
+  execute $x$ select teste.ok((privado.auto_reputacao((select v::bigint from dr))->>'respostas')::int = 0, 'regra não reprocessa a carga da demonstração') $x$;
+  execute $x$ select teste.ok((select count(*) >= 2 from public.reputacao_respostas r join public.casos c on c.id = r.caso_id
+                   where r.ies_id = (select v::bigint from dr) and c.status in ('aberto','em_atendimento')), 'notas baixas em aberto para a tela de reputação') $x$;
+  execute $x$ set role authenticated $x$;
+  execute $x$ select set_config('request.jwt.claim.sub', teste.id('master')::text, false) $x$;
+  execute $x$ select teste.ok((public.rpc_restaurar_demo((select v::bigint from dr))->>'registros_apagados')::int > 0, 'restaurar a demonstração funciona depois da regra de reputação') $x$;
+  execute $x$ reset role $x$;
+  execute $x$ select teste.ok((select count(*) >= 40 from public.reputacao_respostas where ies_id = (select v::bigint from dr)), 'restauração recria a carga de reputação') $x$;
+  execute $x$ insert into public.pesquisas(ies_id, nome, publico, perguntas, status) values ((select v::bigint from dr), 'Perdidos (teste 42)', 'perdido', '[{"id":"nps","tipo":"nps","texto":"Nota"}]', 'ativa') $x$;
+  execute $x$ insert into public.respostas_pesquisa(pesquisa_id, oportunidade_id, respostas, nps)
+select (select id from public.pesquisas where nome = 'Perdidos (teste 42)'), o.id, '{"nps":"1"}', 1 from public.oportunidades o
+ where o.ies_id = (select v::bigint from dr) and o.etapa = 'perdido' and not exists (select 1 from public.respostas_pesquisa x where x.oportunidade_id = o.id) limit 2 $x$;
+  execute $x$ select teste.ok((select (r->>'respostas')::int = 2 and (r->>'alertas')::int = 0 from (select privado.auto_reputacao((select v::bigint from dr)) r) x),
+  'nota baixa de quem já se perdeu não conta como alerta') $x$;
+  execute $x$ reset role $x$;
   select count(*) into n from teste.resultado;
   raise exception 'RESULTADO: % verificações aprovadas, 0 falhas (tudo desfeito; nada ficou gravado)', n;
 end

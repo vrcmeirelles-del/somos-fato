@@ -331,6 +331,7 @@ Decisão do responsável: substituir o RD Station.
 2. **Convite para avaliar no Google.** Toda resposta de pesquisa de aluno ou ingressante gera o convite, qualquer que seja a nota. Não há filtro por satisfação (review gating) [Não verificado: conferir a política vigente do Google]. O convite sai pela caixa de saída (simulado até o envio real ser ligado), com descadastro obrigatório, base legal e no máximo um por pessoa a cada 180 dias. Sem link configurado, ninguém é convidado.
 3. **Nota baixa vira atendimento.** Nota até o limite (padrão 6) abre caso de prioridade alta para aluno (ou anota no caso já aberto) e tarefa de contato para candidato em negociação. É um fluxo paralelo: não bloqueia nem substitui o convite.
 4. **Governança.** Gestor configura link, canal, texto e nota de alerta (auditado). Equipe comercial e coordenação veem o resumo de 90 dias e as notas baixas em aberto. A regra "Reputação online" roda nas automações horárias e pode ser desligada.
+5. **Demonstração (migração 42).** Link de avaliação fictício (exemplo.invalid), pesquisas de ingressantes e de alunos com respostas fictícias das últimas semanas, convites só simulados, notas baixas convertidas em casos e tarefas (um caso resolvido e um em atendimento). A migração 42 também corrige o "Restaurar demonstração", que falhava depois da primeira rodada da regra de reputação, e os telefones fictícios repetidos que faziam "Criar demonstração" falhar em algumas instituições.
 
 ---
 
