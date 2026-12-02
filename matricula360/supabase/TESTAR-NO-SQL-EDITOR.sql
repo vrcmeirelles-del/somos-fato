@@ -2664,6 +2664,61 @@ select 1, 1, id, 'vestibular', '2027.1', '{"canal":"facebook"}'::jsonb from publ
             and (select count(*) = 1 from public.contratos_modelo where ies_id = (select v::bigint from dx where chave = 'ies') and ativo),
   'restaurar não duplica página, formulário nem termo') $x$;
   execute $x$ reset role $x$;
+  execute $x$ create temp table sc (chave text primary key, v text) $x$;
+  execute $x$ grant all on sc to anon, authenticated $x$;
+  execute $x$ select teste.ok((select count(*) >= 26 and count(distinct categoria) >= 12 from public.scripts_venda where ies_id = 1 and padrao), 'cada instituição recebe os scripts padrão em todas as categorias') $x$;
+  execute $x$ select teste.ok((select bool_and(aprovado_em is null) from public.scripts_venda where ies_id = 1 and padrao), 'scripts padrão chegam sem aprovação (o gestor aprova)') $x$;
+  execute $x$ insert into sc select 'op', id::text from public.oportunidades where ies_id = 1 and etapa in ('novo','contato','inscrito') and responsavel_id = teste.id('comercial_a') order by id limit 1 $x$;
+  execute $x$ insert into sc select 'preco', id::text from public.scripts_venda where ies_id = 1 and codigo = 'preco-caro' $x$;
+  execute $x$ insert into sc select 'fies', id::text from public.scripts_venda where ies_id = 1 and codigo = 'fin-depende-fies' $x$;
+  execute $x$ set role authenticated $x$;
+  execute $x$ select set_config('request.jwt.claims', '', false) $x$;
+  execute $x$ select set_config('request.jwt.claim.sub', teste.id('comercial_b')::text, false) $x$;
+  execute $x$ select teste.erro('select public.rpc_scripts(1)', 'P0002', 'outra IES não vê os scripts') $x$;
+  execute $x$ select set_config('request.jwt.claim.sub', teste.id('comercial_a')::text, false) $x$;
+  execute $x$ select teste.ok((select jsonb_array_length(r->'scripts') >= 26 and not (r->>'pode_gerir')::boolean from (select public.rpc_scripts(1) r) x), 'comercial consulta os scripts, sem editar') $x$;
+  execute $x$ select teste.ok((select jsonb_array_length(public.rpc_scripts(1, 'vou_pensar')->'scripts') >= 1), 'filtro por categoria') $x$;
+  execute $x$ select teste.erro($q$select public.rpc_salvar_script(1, '{"categoria":"preco","titulo":"Teste","resposta":"Resposta com mais de vinte caracteres."}')$q$, '42501', 'comercial não cria script') $x$;
+  execute $x$ select teste.erro('select public.rpc_aprovar_scripts(1)', '42501', 'comercial não aprova script') $x$;
+  execute $x$ insert into sc select 'uso', public.rpc_usar_script((select v::bigint from sc where chave = 'op'), (select v::bigint from sc where chave = 'preco'))::text $x$;
+  execute $x$ reset role $x$;
+  execute $x$ select teste.ok((select v::jsonb->>'texto' not like '%{{nome}}%' and (v::jsonb->>'objecao_id') is not null from sc where chave = 'uso'), 'uso devolve o texto com o nome preenchido e liga a uma objeção') $x$;
+  execute $x$ select teste.ok((select categoria = 'preco' and status = 'aberta' from public.objecoes where id = (select (v::jsonb->>'objecao_id')::bigint from sc where chave = 'uso')), 'objeção de preço aberta pelo uso') $x$;
+  execute $x$ set role authenticated $x$;
+  execute $x$ select set_config('request.jwt.claim.sub', teste.id('comercial_a')::text, false) $x$;
+  execute $x$ select public.rpc_tratar_objecao((select (v::jsonb->>'objecao_id')::bigint from sc where chave = 'uso'), 'superada', 'Mostrei o que está incluso e a bolsa.') $x$;
+  execute $x$ reset role $x$;
+  execute $x$ select teste.ok((select resultado = 'superada' from public.scripts_usos where id = (select (v::jsonb->>'uso_id')::bigint from sc where chave = 'uso')), 'resultado da objeção vai para o uso do script') $x$;
+  execute $x$ set role authenticated $x$;
+  execute $x$ select set_config('request.jwt.claim.sub', teste.id('comercial_a')::text, false) $x$;
+  execute $x$ select teste.ok((select (s->>'usos')::int = 1 and (s->>'superadas')::int = 1 from jsonb_array_elements(public.rpc_scripts(1, 'preco')->'scripts') s where s->>'codigo' = 'preco-caro'),
+  'taxa de superação por script') $x$;
+  execute $x$ select teste.ok((public.rpc_registrar_objecao((select v::bigint from sc where chave = 'op'), 'vou_pensar', 'Disse que vai pensar')->>'id') is not null, 'categoria nova de objeção aceita') $x$;
+  execute $x$ select set_config('request.jwt.claim.sub', teste.id('gestor_a')::text, false) $x$;
+  execute $x$ select teste.erro($q$select public.rpc_salvar_script(1, '{"categoria":"astrologia","titulo":"Teste","resposta":"Resposta com mais de vinte caracteres."}')$q$, '22023', 'categoria inválida recusada') $x$;
+  execute $x$ insert into sc select 'novo', public.rpc_salvar_script(1, '{"categoria":"preco","titulo":"Teste de script próprio","resposta":"Olá {{nome}}, esta é uma resposta de teste.","gatilhos":["teste"]}')->>'id' $x$;
+  execute $x$ select teste.ok((public.rpc_aprovar_scripts(1)->>'atualizados')::int >= 27, 'gestor aprova todos os scripts de uma vez') $x$;
+  execute $x$ select public.rpc_salvar_script(1, '{"categoria":"preco","titulo":"Teste de script próprio (v2)","resposta":"Olá {{nome}}, esta é a segunda versão."}', (select v::bigint from sc where chave = 'novo')) $x$;
+  execute $x$ reset role $x$;
+  execute $x$ select teste.ok((select aprovado_em is null and versao = 2 from public.scripts_venda where id = (select v::bigint from sc where chave = 'novo')), 'editar cria nova versão e exige nova aprovação') $x$;
+  execute $x$ set role authenticated $x$;
+  execute $x$ select set_config('request.jwt.claim.sub', teste.id('gestor_a')::text, false) $x$;
+  execute $x$ insert into sc select 'chave', public.rpc_criar_chave_integracao(1, 'Agente scripts', array['agente'])->>'chave' $x$;
+  execute $x$ select public.rpc_configurar_agente(1, '{"agente_ativo":true}') $x$;
+  execute $x$ set role anon $x$;
+  execute $x$ select set_config('request.jwt.claim.sub', '', false) $x$;
+  execute $x$ select teste.ok((select bool_and(s->>'titulo' <> 'Teste de script próprio (v2)') and count(*) >= 20
+                   from jsonb_array_elements(public.rpc_api_scripts((select v from sc where chave = 'chave'))->'scripts') s), 'agente recebe só scripts aprovados') $x$;
+  execute $x$ select public.rpc_api_registrar((select v from sc where chave = 'chave'), (select v::bigint from sc where chave = 'op'),
+  jsonb_build_object('objecao', jsonb_build_object('categoria', 'financiamento', 'descricao', 'Só com FIES', 'script_id', (select v::bigint from sc where chave = 'fies')))) $x$;
+  execute $x$ reset role $x$;
+  execute $x$ select teste.ok((select count(*) = 1 and bool_and(autor = 'agente') from public.scripts_usos where script_id = (select id from public.scripts_venda where ies_id = 1 and codigo = 'fin-depende-fies')),
+  'uso do script pelo agente registrado') $x$;
+  execute $x$ set role authenticated $x$;
+  execute $x$ select set_config('request.jwt.claim.sub', teste.id('gestor_a')::text, false) $x$;
+  execute $x$ select public.rpc_configurar_agente(1, '{"agente_ativo":false}') $x$;
+  execute $x$ reset role $x$;
+  execute $x$ reset role $x$;
   select count(*) into n from teste.resultado;
   raise exception 'RESULTADO: % verificações aprovadas, 0 falhas (tudo desfeito; nada ficou gravado)', n;
 end
