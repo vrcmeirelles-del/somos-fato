@@ -22,7 +22,7 @@ export const CAMPOS_FICHA: { chave: string; rotulo: string; dica: string }[] = [
   { chave: 'observacoes', rotulo: 'Observações para o atendimento', dica: 'O que o agente deve transferir para a equipe' },
 ];
 const OPERACOES: Record<string, string> = { lead: 'leads recebidos', ofertas: 'consultas à oferta', localizar: 'localizações', situacao: 'consultas de situação',
-  proposta: 'propostas', fechar: 'fechamentos e links', registrar: 'registros de conversa', fila: 'leituras da fila', eventos: 'leituras de eventos' };
+  proposta: 'propostas', fechar: 'fechamentos e links', registrar: 'registros de conversa', fila: 'leituras da fila', eventos: 'leituras de eventos', indicadores: 'leituras de indicadores pela Vértice' };
 
 // Agente comercial e integrações (migração 37): chaves, autonomia, formalização, pontuação e ficha dos cursos.
 export function AgenteComercial() {
@@ -105,7 +105,7 @@ function Conteudo({ d, ies, fazer, enviando }: { d: Agente; ies: number; fazer: 
             <tbody>{d.chaves.map((k) => (
               <tr key={k.id}>
                 <td><span className={k.revogada_em ? 'line-through' : ''}>{k.nome}</span><span className="nota block">criada {dataHora(k.criado_em)}{k.criado_por ? ` por ${k.criado_por}` : ''}</span></td>
-                <td>{k.escopos.map((e) => <Chip key={e} tipo="tec">{({ leads: 'entrada de leads', agente: 'agente', envio: 'envio', conversoes: 'conversões' } as Record<string, string>)[e] ?? e}</Chip>)}</td>
+                <td>{k.escopos.map((e) => <Chip key={e} tipo="tec">{({ leads: 'entrada de leads', agente: 'agente', envio: 'envio', conversoes: 'conversões', indicadores: 'indicadores (Vértice)' } as Record<string, string>)[e] ?? e}</Chip>)}</td>
                 <td><code className="text-xs">{k.prefixo}…</code></td>
                 <td>{k.ultimo_uso_em ? dataHora(k.ultimo_uso_em) : 'nunca'}</td>
                 <td>{k.chamadas_24h}</td>
@@ -115,13 +115,15 @@ function Conteudo({ d, ies, fazer, enviando }: { d: Agente; ies: number; fazer: 
         <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); fazer(async () => {
           const x = await api.criarChave(ies, nome, esc); setNova(x.chave); setNome(''); return 'Chave criada.'; }); }}>
           <Campo rotulo="Nome da chave"><input className="campo" required minLength={3} maxLength={80} value={nome} placeholder="Ex.: RD Station, Agente Talos" onChange={(e) => setNome(e.target.value)} /></Campo>
-          <fieldset className="flex gap-3 text-sm"><legend className="sr-only">Escopos</legend>
-            {([['leads', 'Entrada de leads'], ['agente', 'Agente comercial'], ['envio', 'Envio de mensagens'], ['conversoes', 'Conversões para anúncios']] as const).map(([v, t]) => (
-              <label key={v} className="flex items-center gap-1"><input type="checkbox" checked={esc.includes(v)} onChange={(e) => setEsc(e.target.checked ? [...esc, v] : esc.filter((x) => x !== v))} />{t}</label>))}
+          <fieldset className="flex flex-wrap gap-3 text-sm"><legend className="sr-only">Escopos</legend>
+            {([['leads', 'Entrada de leads'], ['agente', 'Agente comercial'], ['envio', 'Envio de mensagens'], ['conversoes', 'Conversões para anúncios'], ['indicadores', 'Indicadores para a Vértice']] as const).map(([v, t]) => (
+              <label key={v} className="flex items-center gap-1"><input type="checkbox" checked={esc.includes(v)}
+                onChange={(e) => setEsc(!e.target.checked ? esc.filter((x) => x !== v) : v === 'indicadores' ? ['indicadores'] : [...esc.filter((x) => x !== 'indicadores'), v])} />{t}</label>))}
           </fieldset>
           <button className="btn btn-peq" disabled={enviando || !esc.length || ativas.length >= 10}>Criar chave</button>
         </form>
         {Object.keys(d.uso_24h).length > 0 && <p className="nota mt-2">Últimas 24 h: {Object.entries(d.uso_24h).map(([k, v]) => `${v} ${OPERACOES[k] ?? k}`).join(' · ')}</p>}
+        <p className="nota mt-2">A chave "Indicadores para a Vértice" só lê números agregados por coorte e curso (leads, inscritos, matrículas, ingressantes, meta, conversão, custos e NPS com no mínimo 5 respostas). Nenhum dado pessoal sai por ela, e ela não aceita outro escopo. Revogue a chave para cortar o envio.</p>
         <p className="nota mt-1">A documentação para o integrador (n8n, RD Station, Talos ou RD Conversas) está em docs/unitop/API-INTEGRACAO.md.</p>
       </Cartao>
 

@@ -333,6 +333,14 @@ Decisão do responsável: substituir o RD Station.
 4. **Governança.** Gestor configura link, canal, texto e nota de alerta (auditado). Equipe comercial e coordenação veem o resumo de 90 dias e as notas baixas em aberto. A regra "Reputação online" roda nas automações horárias e pode ser desligada.
 5. **Demonstração (migração 42).** Link de avaliação fictício (exemplo.invalid), pesquisas de ingressantes e de alunos com respostas fictícias das últimas semanas, convites só simulados, notas baixas convertidas em casos e tarefas (um caso resolvido e um em atendimento). A migração 42 também corrige o "Restaurar demonstração", que falhava depois da primeira rodada da regra de reputação, e os telefones fictícios repetidos que faziam "Criar demonstração" falhar em algumas instituições.
 
+### 13.14 Integração com a Vértice: indicadores agregados (migração 43, 03/12/2026)
+Decisão do responsável (03/12/2026): a Vértice fica integrada ao Matrícula 360° pela API, só com números. Os bancos, a autenticação e o Render continuam separados.
+1. **Escopo "indicadores".** O gestor cria uma chave só com esse escopo (o banco recusa misturar com outro). A chave vive nos segredos da função de servidor da Vértice, nunca no navegador.
+2. **O que sai.** `rpc_api_indicadores`, por coorte e por curso: leads, inscritos, matrículas, ingressantes, perdidos, meta, atingimento, conversão, NPS e custos institucionais (investimento, custo por lead e por matrícula, sem rateio por curso). Nenhum dado pessoal, identificador de pessoa ou de oportunidade, nem texto livre.
+3. **Supressão.** NPS N/D abaixo de 5 respostas no recorte.
+4. **Controle.** Cada leitura fica em `api_chamadas`, com o limite de 300 por minuto. Revogar a chave corta a leitura na hora.
+5. **Pendente [Não verificado].** O compartilhamento de números agregados com a Vértice deve constar do contrato entre a instituição e a Vértice.
+
 ---
 
 # Anexo histórico — v0.1 integral

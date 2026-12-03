@@ -21,9 +21,11 @@ Migração 37. Público: quem configura a integração (TI da instituição ou f
 
 A chave de integração vai no parâmetro `p_chave`. Ela também pode ir no cabeçalho `x-m360-chave`, com `"p_chave": null` no corpo.
 
-Há dois escopos:
+Escopos:
 - `leads`: só para a entrada de leads.
-- `agente`: para todo o resto.
+- `agente`: para o agente comercial.
+- `envio` e `conversoes`: caixa de saída e conversões para anúncios (seções 7 e 8).
+- `indicadores`: só leitura de números agregados, para a Vértice (seção 10). Essa chave não aceita outro escopo.
 
 Recomendo uma chave por sistema, por exemplo "RD Station" e "Agente Talos".
 
@@ -329,3 +331,42 @@ Para registrar o uso e medir a taxa de superação, envie o `script_id` em `rpc_
 ```
 
 O resultado (superada ou não) vem do tratamento da objeção pela equipe.
+
+## 10. Indicadores para a Vértice (escopo `indicadores`, migração 43)
+
+### `rpc_api_indicadores`
+
+Uso: o BI e a área do reitor da Vértice leem os números de captação da instituição. A Vértice chama a função a partir do servidor dela (função de borda), nunca do navegador; a chave fica nos segredos do servidor.
+
+Parâmetros:
+- `p_chave`: a chave de integração, criada pelo gestor com o escopo **Indicadores para a Vértice**;
+- `p_coorte`: opcional, `AAAA.1` ou `AAAA.2`. Sem ela, vêm as 3 coortes mais recentes com dados ou meta.
+
+Resposta (`contrato: "m360.indicadores.v1"`), por coorte:
+- `totais`: leads, inscritos, matrículas, ingressantes, perdidos, cancelados, meta, conversão e NPS;
+- `custos`: investimento, custo por lead e custo por matrícula, em centavos. São institucionais, sem rateio por curso, e vêm `null` sem custo lançado ou sem base;
+- `cursos`: para cada curso com oportunidades ou meta, os mesmos números, mais o atingimento da meta;
+- `metodos`: como cada número é calculado.
+
+Exemplo com números fictícios:
+
+```json
+{ "contrato": "m360.indicadores.v1", "instituicao": "…", "gerado_em": "…",
+  "coortes": [ { "coorte": "2027.1",
+    "totais": { "leads": 140, "inscritos": 56, "matriculas": 56, "ingressantes": 53, "perdidos": 84, "cancelados": 3, "meta": 98,
+                "conversao": 0.3786, "nps": { "respostas": 18, "nps": 44, "suprimido": false } },
+    "custos": { "investimento_centavos": 2421000, "custo_por_lead_centavos": 40350, "custo_por_matricula_centavos": 134500 },
+    "cursos": [ { "curso_id": 7, "curso": "…", "turno": "matutino", "modalidade": "presencial", "campus": "…",
+                  "leads": 27, "inscritos": 8, "matriculas": 8, "ingressantes": 7, "perdidos": 19, "meta": 18,
+                  "atingimento_meta": 0.3889, "conversao": 0.2593, "nps": { "respostas": 3, "nps": null, "suprimido": true } } ] } ] }
+```
+
+Privacidade:
+- nenhum nome, e-mail, telefone, documento, identificador de pessoa ou de oportunidade, nem texto livre;
+- o NPS fica `null` (`suprimido: true`) abaixo de 5 respostas no recorte, para não expor ninguém;
+- cada leitura é registrada em `api_chamadas` e aparece no uso das últimas 24 h da tela do agente.
+
+Para cortar o envio, o gestor revoga a chave. A leitura para de funcionar na hora.
+
+[Não verificado] O compartilhamento de números agregados com a Vértice deve estar previsto no contrato entre a instituição e a Vértice.
+
