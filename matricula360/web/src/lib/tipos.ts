@@ -394,3 +394,19 @@ export interface Reputacao { avaliacao_link: string | null; avaliacao_canal: 'wh
   pode_gerir: boolean; automacao_ativa: boolean;
   ultimos_90d: { respostas: number; convites: number; sem_link: number; bloqueados: number; alertas: number; promotores: number; neutros: number; detratores: number };
   alertas_abertos: { oportunidade_id: number; nps: number; em: string; tipo: 'caso' | 'tarefa' }[] }
+// Migração 44: coach ao vivo (v1 determinística; v2 com IA travada para ativação futura).
+export interface CoachSugestao { script_id: number; codigo: string; categoria: string; titulo: string; aprovado: boolean; pontos: number;
+  confianca: 'alta' | 'media' | 'baixa'; motivos: string[]; objetivo: string | null; acolhimento: string | null; perguntas: string[]; resposta: string;
+  evidencias: string | null; avanco: string | null; evitar: string | null; texto: string }
+export interface CoachAlerta { tipo: 'desistencia' | 'sinal_compra' | 'desconto' | 'canal_descadastrado'; nivel: 'critico' | 'atencao' | 'info'; mensagem: string;
+  limite_pct?: number; pedido_pct?: number | null; proxima_acao?: { tipo: string; motivo?: string; objetivo?: string; dia?: number } }
+export interface CoachIa { disponivel: boolean; ativo: boolean; motivo: string }
+export interface Coach { sugestao_id: number; canal: string; versao: string; categorias: { categoria: string; pontos: number; termos: string[] }[];
+  sugestoes: CoachSugestao[]; alertas: CoachAlerta[]; sem_correspondencia: boolean; categorias_disponiveis: string[] | null; regra: string; ia: CoachIa;
+  contexto: { etapa: string; curso: string; modalidade: string; produto: string; desconto_max_pct: number; objecoes_abertas: string[];
+    documentos: { obrigatorios: number; enviados: number; aprovados: number; recusados: number } | null; proxima_acao: { tipo: string; motivo?: string; objetivo?: string; dia?: number };
+    bolsas: { nome: string; tipo: string; percentual_max: number }[]; descadastro: { whatsapp: boolean; email: boolean; telefone: boolean } } }
+export interface CoachResumo { dias: number; consultas: number; equipe: number; agente: number; com_sugestao: number; sem_correspondencia: number; escolhidas: number;
+  taxa_uso_pct: number | null; alertas: Record<string, number>; por_categoria: { categoria: string; consultas: number; escolhidas: number }[];
+  scripts: { script_id: number; titulo: string; categoria: string; sugerido: number; escolhido: number }[];
+  termos_proprios: { id: number; categoria: string; termo: string; peso: number }[]; termos_padrao: number; ia: CoachIa }

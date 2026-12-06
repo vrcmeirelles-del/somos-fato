@@ -370,3 +370,41 @@ Para cortar o envio, o gestor revoga a chave. A leitura para de funcionar na hor
 
 [Não verificado] O compartilhamento de números agregados com a Vértice deve estar previsto no contrato entre a instituição e a Vértice.
 
+
+## 11. Coach ao vivo (escopo `agente`, migração 44)
+
+### `rpc_api_coach`
+
+Uso: o agente envia a mensagem do candidato e recebe o script da biblioteca que responde à objeção, já preenchido com nome, curso e instituição. A análise é por regra fixa (léxico de termos e frases típicas dos scripts), sem IA e sem serviço externo.
+
+Parâmetros:
+- `p_chave`: chave com escopo `agente` (o agente precisa estar ligado);
+- `p_op`: a oportunidade;
+- `p_mensagem`: a mensagem do candidato, de 2 a 2000 caracteres.
+
+Resposta:
+- `sugestoes`: até 3 scripts, **só os aprovados pelo gestor** e do canal WhatsApp, cada um com `confianca` (alta, média ou baixa), `motivos`, os passos do script e `texto` pronto (acolhimento, resposta e avanço);
+- `alertas`: `desistencia` (pare, confirme e registre o descadastro), `sinal_compra` (pare de argumentar e avance, com a próxima ação), `desconto` (com o limite de autonomia do agente e o percentual pedido) e `canal_descadastrado`;
+- `sem_correspondencia` e `categorias_disponiveis`, quando nenhum script serve;
+- `contexto`: etapa, curso, autonomia de desconto do agente, objeções abertas, documentos, próxima ação, bolsas vigentes e descadastros;
+- `ia`: `{ "disponivel": false }`. A versão com IA fica para ativação futura.
+
+Exemplo resumido, com dados fictícios:
+
+```json
+{ "sugestao_id": 381, "canal": "whatsapp", "versao": "v1-deterministica",
+  "categorias": [ { "categoria": "preco", "pontos": 8, "termos": ["caro", "valor"] } ],
+  "sugestoes": [ { "script_id": 12, "codigo": "preco-caro", "categoria": "preco", "titulo": "…", "aprovado": true,
+                   "pontos": 16, "confianca": "alta", "motivos": ["2 frase(s) típica(s) do script na mensagem", "termos de preco"],
+                   "texto": "…" } ],
+  "alertas": [], "sem_correspondencia": false, "contexto": { "etapa": "contato", "desconto_max_pct": 10, "…": "…" },
+  "ia": { "disponivel": false, "ativo": false, "motivo": "…" } }
+```
+
+Regras para o agente:
+- diante de `desistencia`, não argumente;
+- pedido acima da autonomia: transfira para a equipe (`rpc_api_registrar` com `transferir`);
+- complete os `[colchetes]` só com a ficha oficial (`rpc_api_ofertas`);
+- para medir a superação, envie o `script_id` usado em `rpc_api_registrar`, como na seção 9.
+
+Privacidade: o texto da mensagem não é guardado. O registro do coach tem só categorias, termos do léxico, alertas e scripts sugeridos, e é apagado depois de 180 dias.

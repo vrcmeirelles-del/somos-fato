@@ -127,6 +127,8 @@ export function descreverEvento(e: Pick<EventoAuditoria, 'acao' | 'dados' | 'ent
     case 'script.salvar': return 'Script de objeção salvo (aguarda aprovação).';
     case 'script.aprovar': return `${s('aprovar') === 'false' ? 'Aprovação retirada de' : 'Aprovados'} ${s('quantidade')} script(s) de objeção.`;
     case 'script.usar': return 'Script de objeção usado no atendimento.';
+    case 'coach.termo_salvar': return `Termo do coach ao vivo salvo: "${s('termo')}" em ${rotulo(s('categoria'))}, peso ${s('peso')}.`;
+    case 'coach.termo_remover': return `Termo do coach ao vivo removido: "${s('termo')}" em ${rotulo(s('categoria'))}.`;
     // Marketing (migração 38)
     case 'pagina.salvar': return `Página de captação salva (/p/${s('slug')})${s('publicada') === 'true' ? ', publicada' : ''}.`;
     case 'segmento.salvar': return 'Segmento de público salvo.';

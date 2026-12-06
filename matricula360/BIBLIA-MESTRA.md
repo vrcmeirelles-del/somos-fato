@@ -341,6 +341,37 @@ Decisão do responsável (03/12/2026): a Vértice fica integrada ao Matrícula 3
 4. **Controle.** Cada leitura fica em `api_chamadas`, com o limite de 300 por minuto. Revogar a chave corta a leitura na hora.
 5. **Pendente [Não verificado].** O compartilhamento de números agregados com a Vértice deve constar do contrato entre a instituição e a Vértice.
 
+### 13.15 Coach ao vivo (migração 44, 06/12/2026)
+Pedido do responsável (06/12/2026): implantar a versão 1 e deixar a versão 2 para ativação futura.
+1. **Versão 1, determinística.** O atendente cola a mensagem do candidato na ficha e recebe até 3 scripts da biblioteca (13.12), já preenchidos com nome, curso e instituição.
+   - A objeção é identificada por um léxico de cerca de 200 termos em 16 categorias (as 13 de objeção mais sinal de compra, desistência e desconto) e pelas frases típicas de cada script.
+   - Cada sugestão vem com confiança (alta, média, baixa) e o motivo.
+   - Filtro por canal e por produto (graduação presencial, EaD, semipresencial, pós).
+   - Sem script correspondente, o atendente escolhe a categoria.
+2. **Alertas.**
+   - Desistência ou pedido para parar: não sugere argumento.
+   - Sinal de compra: manda parar de argumentar e mostra a próxima ação.
+   - Desconto: mostra o limite do curso (do agente, na API) e marca crítico quando o pedido passa dele.
+   - Canal com descadastro.
+   - Contexto: objeções abertas, documentos, bolsas vigentes.
+3. **Governança.**
+   - Comercial, coordenação e gestor usam.
+   - O agente comercial (`rpc_api_coach`) recebe só scripts aprovados, no WhatsApp.
+   - Gestor e coordenação veem o resumo de 30 dias: uso, mensagens sem script (lacuna da biblioteca), alertas.
+   - Gestor e coordenação ajustam o léxico da instituição, com peso 0 para desligar um termo padrão. Toda alteração é auditada.
+   - Limite de 60 consultas por minuto por atendente.
+4. **Privacidade.** O texto da mensagem não é guardado. Ficam só categorias, termos do léxico, alertas, scripts sugeridos e o escolhido, por 180 dias [Não verificado: prazo e base legal a validar com o DPO].
+5. **Versão 2 (IA): preparada e travada.**
+   - `ies.coach_ia_ativo` tem uma restrição no banco que impede ligar, e `rpc_coach_ia` recusa a ativação.
+   - Ligar exige nova migração, autorização formal, provedor contratado e contrato de tratamento de dados.
+   - Desenho previsto:
+     - a IA só classifica a mensagem e ajusta o tom de scripts aprovados;
+     - não cria condição, valor ou promessa;
+     - recebe a mensagem sem identificação do candidato;
+     - tem limites no servidor e registro de cada chamada;
+     - o núcleo determinístico continua como reserva.
+6. **Limites conhecidos da v1.** Não entende negação ("não está caro") nem ironia. Mensagens longas com várias objeções trazem a dominante primeiro. O léxico precisa de ajuste regional, que é feito pelo gestor.
+
 ---
 
 # Anexo histórico — v0.1 integral

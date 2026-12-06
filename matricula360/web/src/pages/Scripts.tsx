@@ -1,6 +1,7 @@
 import { CheckCircle2, MessageSquareQuote, Plus, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useSessao } from '../components/Layout';
+import { CoachResumoCartao } from '../components/CoachResumo';
 import { ScriptCartao } from '../components/ScriptCartao';
 import { Aviso, Campo, Cartao, Estado, Kpi, Mensagem, Titulo, Vazio } from '../components/ui';
 import { api } from '../lib/api';
@@ -43,6 +44,7 @@ export function Scripts() {
             <Kpi rotulo="Usos registrados" valor={String(usos)} />
             <Kpi rotulo="Objeções superadas com script" valor={fech ? `${Math.round((100 * sup) / fech)}%` : '—'} detalhe={fech ? `${sup} de ${fech} com resultado` : 'sem resultados ainda'} destaque />
           </div>
+          {d.pode_gerir && <CoachResumoCartao fazer={fazer} enviando={acao.enviando} />}
           {d.pode_gerir && (
             <div className="flex flex-wrap gap-2">
               <button className="btn btn-peq" onClick={() => setEditando('novo')}><Plus className="h-3.5 w-3.5" aria-hidden />Novo script</button>

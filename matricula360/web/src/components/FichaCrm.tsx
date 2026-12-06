@@ -14,6 +14,7 @@ import { useCarregar } from '../lib/hooks';
 import type { ErroApi } from '../lib/supabase';
 import type { ComprovanteAceite, Detalhe, DisciplinaAproveitamento } from '../lib/tipos';
 import { useSessao } from './Layout';
+import { CoachAoVivo } from './CoachAoVivo';
 import { ScriptsSugeridos } from './ScriptsSugeridos';
 import { Campo, Chip } from './ui';
 
@@ -82,6 +83,7 @@ export function Relacionamento({ d, fazer, enviando, podeEditar }: { d: Detalhe;
           </form>
         )}
       </section>
+      {podeEditar && <CoachAoVivo op={op} fazer={fazer} enviando={enviando} />}
       <section>
         <H icone={ShieldQuestion}>Objeções</H>
         {(d.objecoes ?? []).length ? <ul className="mb-2 text-sm">{d.objecoes!.map((o) => (

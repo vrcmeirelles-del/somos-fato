@@ -2,7 +2,7 @@
 import { criarCliente, type Cliente, type Config, ErroApi } from './supabase';
 import type {
   AcessosIes, Bi, Detalhe, Estrutura, Eu, EventoAuditoria, Fila, IesMaster, ItemOportunidade, Pagina, Pendencia, PropostaLista,
-  ResultadoMaim, StatusProposta, Etapa, Dimensao, Canal, Papel, Central, ItemAgenda, Permissoes, Exportacao, Planejamento, RegistroConcorrencia, Campanhas, Funis, FunilOportunidade, VersaoFunil, Performance, Recuperacao, Recuperavel, Academia, Relacionamento, Formulario, SolicitacaoTitular, DocumentosOp, Evento, Seletivo, Comunicacao, FormularioPublico, PortalDados, ItemChecklist, PortalSeletivo, PortalMatricula, Bolsas, PortalBolsas, Rematricula, PortalRematricula, Casos, Campo, LeadCampo, Pesquisas, PortalPesquisa, CriterioBanca, Banca, Aproveitamento, DisciplinaAproveitamento, Conversas, Financeiro, Polos, Egressos, Automacoes, BiExecutivo, Implantacao, Convite, ConvitePublico, DadosAceite, CodigoAceite, ComprovanteAceite, Agente, FilaRegistro, Dossie, PortalCadastro, Paginas, PaginaPublica, Segmentos, PreviaSegmento, FiltroSegmento, Disparo, Fluxo, Envios, Marketing, ResultadoImportacao, DescadastroPublico, Scripts, Reputacao,
+  ResultadoMaim, StatusProposta, Etapa, Dimensao, Canal, Papel, Central, ItemAgenda, Permissoes, Exportacao, Planejamento, RegistroConcorrencia, Campanhas, Funis, FunilOportunidade, VersaoFunil, Performance, Recuperacao, Recuperavel, Academia, Relacionamento, Formulario, SolicitacaoTitular, DocumentosOp, Evento, Seletivo, Comunicacao, FormularioPublico, PortalDados, ItemChecklist, PortalSeletivo, PortalMatricula, Bolsas, PortalBolsas, Rematricula, PortalRematricula, Casos, Campo, LeadCampo, Pesquisas, PortalPesquisa, CriterioBanca, Banca, Aproveitamento, DisciplinaAproveitamento, Conversas, Financeiro, Polos, Egressos, Automacoes, BiExecutivo, Implantacao, Convite, ConvitePublico, DadosAceite, CodigoAceite, ComprovanteAceite, Agente, FilaRegistro, Dossie, PortalCadastro, Paginas, PaginaPublica, Segmentos, PreviaSegmento, FiltroSegmento, Disparo, Fluxo, Envios, Marketing, ResultadoImportacao, DescadastroPublico, Scripts, Reputacao, Coach, CoachResumo,
 } from './tipos';
 
 let cliente: Cliente | null = null;
@@ -214,6 +214,11 @@ export const api = {
   salvarScript: (ies: number, dados: Record<string, unknown>, id?: number) => c().rpc<{ id: number }>('rpc_salvar_script', { p_ies: ies, p_dados: dados, p_id: id ?? null }),
   aprovarScripts: (ies: number, ids?: number[], aprovar = true) => c().rpc<{ atualizados: number }>('rpc_aprovar_scripts', { p_ies: ies, p_ids: ids ?? null, p_aprovar: aprovar }),
   usarScript: (op: number, script: number) => c().rpc<{ uso_id: number; objecao_id: number; texto: string }>('rpc_usar_script', { p_op: op, p_script: script }),
+  // migração 44: coach ao vivo
+  coach: (op: number, mensagem: string, canal = 'whatsapp', categoria?: string) => c().rpc<Coach>('rpc_coach', { p_op: op, p_mensagem: mensagem, p_canal: canal, p_categoria: categoria ?? null }),
+  coachUsar: (sugestao: number, script: number) => c().rpc<{ uso_id: number; objecao_id: number; texto: string; sugestao_id: number }>('rpc_coach_usar', { p_sugestao: sugestao, p_script: script }),
+  coachResumo: (ies: number, dias = 30) => c().rpc<CoachResumo>('rpc_coach_resumo', { p_ies: ies, p_dias: dias }),
+  coachTermo: (ies: number, categoria: string, termo: string, peso: number | null) => c().rpc<{ id?: number; termo: string; peso?: number; removido?: boolean }>('rpc_coach_termo', { p_ies: ies, p_categoria: categoria, p_termo: termo, p_peso: peso }),
   // migração 41: reputação online
   reputacao: (ies: number) => c().rpc<Reputacao>('rpc_reputacao', { p_ies: ies }),
   configurarReputacao: (ies: number, dados: Record<string, unknown>) => c().rpc<Reputacao>('rpc_configurar_reputacao', { p_ies: ies, p_dados: dados }),
