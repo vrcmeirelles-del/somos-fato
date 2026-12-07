@@ -3,7 +3,7 @@
 import {
   Activity, BarChart3, Landmark, Bot, Building, MessageCircleReply, Wallet, CalendarClock, CalendarDays, ClipboardList, FileCheck2, Gauge, MessagesSquare, PlugZap, BookOpen, Building2, ClipboardCheck, FileText, GraduationCap, HandCoins, HeartHandshake, KanbanSquare, KeyRound,
   LayoutDashboard, LayoutTemplate, LifeBuoy, Send, Inbox, MessageSquareQuote, Megaphone, RefreshCcw, Rocket, RotateCw, School, ScrollText, Settings, ShieldCheck, Target, Users, Workflow, type LucideIcon,
-  Star, Clapperboard,
+  Star, Clapperboard, MessageCircle,
 } from 'lucide-react';
 import type { Papel } from './tipos';
 
@@ -37,6 +37,7 @@ export const AMBIENTES: Ambiente[] = [
   ] },
   { id: 'crm', rotulo: 'CRM Educacional', icone: Users, itens: [
     { rotulo: 'Pipeline (CRM)', rota: (i) => `/ies/${i}/crm`, icone: KanbanSquare },
+    { rotulo: 'Atendimento WhatsApp', rota: (i) => `/ies/${i}/whatsapp`, icone: MessageCircle, papeis: ['gestor', 'coordenador', 'comercial'] },
     { rotulo: 'Conversas aguardando resposta', rota: (i) => `/ies/${i}/conversas`, icone: MessageCircleReply, papeis: ['gestor', 'comercial'] },
     { rotulo: 'Scripts de objeção', rota: (i) => `/ies/${i}/scripts`, icone: MessageSquareQuote, papeis: ['gestor', 'reitoria', 'coordenador', 'comercial', 'secretaria'] },
     { rotulo: 'Vídeos para o candidato', rota: (i) => `/ies/${i}/videos`, icone: Clapperboard, papeis: ['gestor', 'reitoria', 'coordenador', 'comercial', 'secretaria'] },

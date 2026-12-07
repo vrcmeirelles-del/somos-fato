@@ -3,6 +3,7 @@ import { criarCliente, type Cliente, type Config, ErroApi } from './supabase';
 import type {
   AcessosIes, Bi, Detalhe, Estrutura, Eu, EventoAuditoria, Fila, IesMaster, ItemOportunidade, Pagina, Pendencia, PropostaLista,
   ResultadoMaim, StatusProposta, Etapa, Dimensao, Canal, Papel, Central, ItemAgenda, Permissoes, Exportacao, Planejamento, RegistroConcorrencia, Campanhas, Funis, FunilOportunidade, VersaoFunil, Performance, Recuperacao, Recuperavel, Academia, Relacionamento, Formulario, SolicitacaoTitular, DocumentosOp, Evento, Seletivo, Comunicacao, FormularioPublico, PortalDados, ItemChecklist, PortalSeletivo, PortalMatricula, Bolsas, PortalBolsas, Rematricula, PortalRematricula, Casos, Campo, LeadCampo, Pesquisas, PortalPesquisa, CriterioBanca, Banca, Aproveitamento, DisciplinaAproveitamento, Conversas, Financeiro, Polos, Egressos, Automacoes, BiExecutivo, Implantacao, Convite, ConvitePublico, DadosAceite, CodigoAceite, ComprovanteAceite, Agente, FilaRegistro, Dossie, PortalCadastro, Paginas, PaginaPublica, Segmentos, PreviaSegmento, FiltroSegmento, Disparo, Fluxo, Envios, Marketing, ResultadoImportacao, DescadastroPublico, Scripts, Reputacao, Coach, CoachResumo, Videos, VideosOp, EnvioVideo, VideoPublico,
+  PainelWa, ConversaWa,
 } from './tipos';
 
 let cliente: Cliente | null = null;
@@ -226,6 +227,19 @@ export const api = {
   configurarVideos: (ies: number, endereco: string | null, rastreado: boolean) => c().rpc<{ endereco_publico: string | null }>('rpc_configurar_videos', { p_ies: ies, p_endereco_publico: endereco, p_link_rastreado: rastreado }),
   videosOp: (op: number) => c().rpc<VideosOp>('rpc_videos_op', { p_op: op }),
   enviarVideo: (op: number, video: number, canal: 'whatsapp' | 'email' | 'manual') => c().rpc<EnvioVideo>('rpc_enviar_video', { p_op: op, p_video: video, p_canal: canal }),
+  // migração 46: atendimento WhatsApp nativo
+  waPainel: (ies: number, filtro = 'fila') => c().rpc<PainelWa>('rpc_wa_painel', { p_ies: ies, p_filtro: filtro }),
+  waConversa: (id: number) => c().rpc<ConversaWa>('rpc_wa_conversa', { p_id: id }),
+  waAssumir: (id: number) => c().rpc<ConversaWa>('rpc_wa_assumir', { p_id: id }),
+  waResponder: (id: number, texto: string) => c().rpc<{ mensagem_id: number; status: string }>('rpc_wa_responder', { p_id: id, p_texto: texto }),
+  waEnviarVideo: (id: number, video: number) => c().rpc<EnvioVideo & { mensagem_id: number }>('rpc_wa_enviar_video', { p_id: id, p_video: video }),
+  waTransferir: (id: number, usuario: string) => c().rpc<ConversaWa>('rpc_wa_transferir', { p_id: id, p_usuario: usuario }),
+  waEquipe: (id: number) => c().rpc<{ id: string; nome: string }[]>('rpc_wa_equipe', { p_id: id }),
+  waDevolver: (id: number) => c().rpc<ConversaWa>('rpc_wa_devolver', { p_id: id }),
+  waEncerrar: (id: number) => c().rpc<ConversaWa>('rpc_wa_encerrar', { p_id: id }),
+  waConfigurar: (ies: number, dados: Record<string, unknown>) => c().rpc<{ ativo: boolean; coorte: string }>('rpc_wa_configurar', { p_ies: ies, p_dados: dados }),
+  waSimular: (ies: number, telefone: string, nome: string | null, texto: string | null, opcao?: string | null, midia?: string | null) =>
+    c().rpc<{ conversa_id: number; duplicada: boolean }>('rpc_wa_simular', { p_ies: ies, p_telefone: telefone, p_nome: nome, p_texto: texto, p_opcao: opcao ?? null, p_midia: midia ?? null }),
   // migração 41: reputação online
   reputacao: (ies: number) => c().rpc<Reputacao>('rpc_reputacao', { p_ies: ies }),
   configurarReputacao: (ies: number, dados: Record<string, unknown>) => c().rpc<Reputacao>('rpc_configurar_reputacao', { p_ies: ies, p_dados: dados }),

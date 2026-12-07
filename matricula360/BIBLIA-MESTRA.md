@@ -403,6 +403,26 @@ Pedido do responsável (07/12/2026): enviar vídeo institucional ao candidato e,
    - Restaurar a demonstração mantém a biblioteca, para o apresentador poder trocar por links reais, e recria os envios.
 9. **Próximo passo, fora do escopo.** Enviar o arquivo de vídeo como mídia nativa do WhatsApp exige hospedagem própria e o provedor de WhatsApp contratado; depende de autorização.
 
+### 13.17 Atendimento WhatsApp nativo (migração 46, 07/12/2026)
+Decisão do responsável (07/12/2026): o atendimento pelo WhatsApp fica **dentro** do Matrícula 360°, por conector próprio com a API oficial da Meta, e não em plataforma externa. **Altera a 13.10, item 1:** Talos ou RD Conversas com n8n deixam de ser o canal previsto; continuam possíveis como alternativa. Desenho completo em docs/unitop/ATENDIMENTO-WHATSAPP.md.
+1. **Robô determinístico, sem IA.**
+   - Identifica-se como atendimento automático, envia o aviso de privacidade e o vídeo institucional aprovado, pergunta graduação ou pós e lista os cursos.
+   - Apresenta a ficha oficial do curso (valor, duração, turno, modalidade) e o vídeo do curso; nunca informa valor fora da ficha.
+   - Cria ou reconhece o lead pelo telefone, com origem WhatsApp e base legal de procedimentos preliminares.
+   - Link do portal só com proposta aprovada e válida; sem ela, transfere. O robô não negocia, não dá desconto e não decide ingresso.
+   - A inteligência artificial fica desligada: a configuração recusa ligá-la nesta fase.
+2. **Transferência obrigatória à equipe:** reclamação e assunto jurídico (urgente), menor de idade, colégio ou curso técnico, aproveitamento de estudos, áudio, pedido de atendente, dúvida em texto livre e duas mensagens não entendidas. A dúvida chega à fila já classificada pelo coach (13.15), com a prioridade alta para preço, financiamento e "vou pensar".
+3. **Descadastro.** "Sair" ou "parar" descadastra do WhatsApp na hora, com auditoria; o robô fica em silêncio até o titular pedir para voltar, o que também é auditado.
+4. **Tela Atendimento WhatsApp (CRM).**
+   - Fila por prioridade e chegada, conversas em atendimento, minhas, com o robô e encerradas, e os indicadores de 7 dias.
+   - A equipe assume, responde, envia vídeo aprovado, transfere, devolve ao robô e encerra; tudo auditado.
+   - O coach ao vivo aparece ao lado da conversa.
+   - Fora da janela de 24 horas da Meta, a resposta livre é bloqueada.
+5. **Acesso.** Gestor e coordenação veem as conversas do curso; o comercial vê a fila, as que atende e as dos próprios candidatos; conversa ainda sem curso, a equipe da instituição. O telefone aparece mascarado na tela. Secretaria, reitoria, financeiro e master sem papel não acessam.
+6. **Dados.** Mídia recebida não é baixada nem guardada; documentos entram só pelo portal. Texto das conversas apagado após 180 dias [Não verificado: prazo a validar com o encarregado de dados].
+7. **Canal desligado por padrão.** Desligado, nada sai: o gestor testa no simulador, com telefones e nomes fictícios. Ligar exige o número na Meta, a chave de integração com o escopo `whatsapp` e as Edge Functions da etapa 2. Ambiente de demonstração não liga.
+8. **Pendente (etapas 2 a 6):** Edge Functions, número de teste da Meta, ensaio com a equipe, número real, verificação da empresa e mensagens-modelo. O custo de mensagens-modelo da Meta exige autorização [Não verificado: tabela vigente].
+
 ---
 
 # Anexo histórico — v0.1 integral

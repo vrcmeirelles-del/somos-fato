@@ -422,3 +422,31 @@ export interface VideoDaOp { id: number; tipo: TipoVideo; titulo: string; descri
 export interface VideosOp { videos: VideoDaOp[]; endereco_publico: string | null; link_rastreado: boolean; pode_enviar: boolean; bloqueios: { whatsapp: string | null; email: string | null } }
 export interface EnvioVideo { envio_id: number; status: string; texto: string; link: string; rastreado: boolean; link_relativo: boolean }
 export interface VideoPublico { url: string; titulo: string; plataforma: string; instituicao: string; demonstracao: boolean }
+
+// migração 46: atendimento WhatsApp nativo
+export type EstadoWa = 'robo' | 'fila' | 'humano' | 'encerrada';
+export interface OpcaoWa { id: string; titulo: string; descricao?: string }
+export interface ConversaWaResumo {
+  id: number; estado: EstadoWa; passo: string; motivo: string | null; prioridade: number; nome: string; telefone: string; simulada: boolean;
+  oportunidade_id: number | null; curso: string | null; etapa: string | null; atendente_id: string | null; atendente: string | null;
+  fila_desde: string | null; janela_ate: string | null; janela_aberta: boolean; optout: boolean; atualizado_em: string;
+  ultima: { texto: string | null; direcao: 'entrada' | 'saida'; autor: string; em: string } | null;
+}
+export interface MensagemWa {
+  id: number; direcao: 'entrada' | 'saida'; autor: 'candidato' | 'robo' | 'equipe' | 'sistema'; tipo: 'texto' | 'resposta' | 'midia' | 'botoes' | 'lista' | 'outro';
+  texto: string | null; opcoes: OpcaoWa[] | { botao: string; itens: OpcaoWa[] } | { id: string } | null; midia: string | null; status: string; erro: string | null;
+  usuario: string | null; video_id: number | null; em: string;
+}
+export interface ConversaWa extends ConversaWaResumo {
+  pode_atender: boolean; sou_atendente: boolean; coach_sugestao_id: number | null; ultima_entrada: string | null; mensagens: MensagemWa[];
+}
+export interface ConfigWa {
+  ativo: boolean; numero_exibido: string | null; coorte: string; coorte_configurada: string | null; horario: { inicio: string; fim: string; dias: number[] };
+  horario_texto: string; no_horario: boolean; boas_vindas: string | null; aviso_privacidade_url: string | null; enviar_videos: boolean; ia_ativo: false;
+  endereco_publico: string | null; phone_number_id: string | null; chave_whatsapp: boolean; cursos: { id: number; nome: string; nivel: 'graduacao' | 'pos' }[] | null;
+}
+export interface PainelWa {
+  pode_atender: boolean; pode_configurar: boolean; demonstracao: boolean; config: ConfigWa;
+  indicadores: { conversas: number; transferidas: number; aguardando: number; em_atendimento: number; primeira_resposta_min: number | null; leads: number; links: number; descadastros: number };
+  conversas: ConversaWaResumo[];
+}

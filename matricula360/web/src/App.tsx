@@ -48,6 +48,7 @@ import { Propostas } from './pages/Propostas';
 import { FormularioPublico, Portal } from './pages/Publico';
 import { Descadastro, PaginaPublica, VideoPublicoPagina } from './pages/MarketingPublico';
 import { Videos } from './pages/Videos';
+import { AtendimentoWhatsapp } from './pages/AtendimentoWhatsapp';
 import { Recuperacao } from './pages/Recuperacao';
 import { Relacionamento } from './pages/Relacionamento';
 
@@ -142,6 +143,7 @@ function Rotas({ eu, abrir, versao }: { eu: Eu; abrir: (id: number) => void; ver
       <Route path="/ies/:ies/paginas" element={<ExigeIes><PaginasCaptacao /></ExigeIes>} />
       <Route path="/ies/:ies/scripts" element={<ExigeIes><Scripts /></ExigeIes>} />
       <Route path="/ies/:ies/videos" element={<ExigeIes><Videos /></ExigeIes>} />
+      <Route path="/ies/:ies/whatsapp" element={<ExigeIes><AtendimentoWhatsapp abrirDetalhe={abrir} /></ExigeIes>} />
       <Route path="/ies/:ies/nutricao" element={<ExigeIes><Nutricao /></ExigeIes>} />
       <Route path="/ies/:ies/reputacao" element={<ExigeIes><ReputacaoOnline abrirDetalhe={abrir} /></ExigeIes>} />
       <Route path="/ies/:ies/envios" element={<ExigeIes><Envios /></ExigeIes>} />

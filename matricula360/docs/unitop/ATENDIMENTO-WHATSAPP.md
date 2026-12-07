@@ -1,6 +1,14 @@
-# Atendimento WhatsApp nativo do Matrícula 360° (proposta de desenho)
+# Atendimento WhatsApp nativo do Matrícula 360°
 
-**Situação:** proposta para decisão do responsável. Nada aqui está implementado.
+**Situação:** conector nativo aprovado pelo responsável em 07/12/2026 (Bíblia §13.17). A **etapa 1 está implementada** (migração 46): banco, robô da fase 1a, tela de atendimento, simulador e conversas fictícias. Custo zero. As Edge Functions (etapa 2) ainda não existem; até lá, nenhuma mensagem sai para o WhatsApp.
+
+**Diferenças entre a proposta e o que foi implementado:**
+- a tabela de configuração chama-se `wa_config` (uma por instituição), e não `wa_numeros`;
+- "Quero me inscrever" só gera o link do portal quando já existe **proposta aprovada e válida**; sem ela, a conversa vai para a fila com prioridade alta, para o consultor montar a proposta. O robô não cria proposta nem aplica desconto;
+- a **fase 1b** (respostas automáticas autorizadas pelo gestor) **não** foi implementada: toda dúvida em texto livre vai para a fila, com as sugestões do coach;
+- as funções da tela chamam-se `rpc_wa_painel` (fila e indicadores), `rpc_wa_conversa`, `rpc_wa_assumir`, `rpc_wa_responder`, `rpc_wa_enviar_video`, `rpc_wa_transferir`, `rpc_wa_devolver`, `rpc_wa_encerrar`, `rpc_wa_configurar` e `rpc_wa_simular`; as da Edge Function, `rpc_api_wa_receber`, `rpc_api_wa_saida` e `rpc_api_wa_status` (`API-INTEGRACAO.md` §13);
+- os cursos ganharam o campo `nivel` (graduação ou pós), marcado pelo gestor na configuração do canal.
+
 
 **Origem:** vídeo de referência "Seu WhatsApp atendendo sozinho" (agente de IA no WhatsApp em 8 passos), adaptado às regras do Matrícula 360° e ao Playbook Comercial UNITOP 2.0.
 
@@ -152,7 +160,9 @@ Quando liberada, a IA entra **só no passo 7** (texto livre). O prompt e as ferr
 
 O vídeo usa o OpenRouter. [Não verificado] Para dados de candidatos, um intermediário a mais é mais um contrato de tratamento a validar. Preferir contrato direto com o provedor do modelo.
 
-## 6. Dados (migração 46, proposta)
+## 6. Dados (migração 46)
+
+Texto original da proposta; os nomes finais estão na seção "Situação", no início.
 
 | Tabela | Conteúdo | Observação |
 |---|---|---|
@@ -196,7 +206,7 @@ Todas [Não verificado]: conferir na documentação oficial e na conta da instit
 
 | Etapa | Entrega | Custo |
 |---|---|---|
-| 1 | Migração 46 + testes + tela de atendimento com conversas sintéticas | Zero |
+| 1 | Migração 46 + testes + tela de atendimento com conversas sintéticas (**concluída em 07/12/2026**) | Zero |
 | 2 | Edge Functions + app de teste da Meta + número de teste | [Não verificado] Zero no ambiente de teste |
 | 3 | Ensaio com a equipe (roteiro da especificação, §5) | Zero |
 | 4 | Número real, verificação da empresa, modelos aprovados | Mensagens de modelo da Meta: **exige autorização** |
@@ -205,7 +215,7 @@ Todas [Não verificado]: conferir na documentação oficial e na conta da instit
 
 ## 9. Decisões do responsável
 
-1. Conector nativo (esta proposta) ou o canal previsto na Bíblia §13.10 (Talos ou RD Conversas + n8n).
+1. ~~Conector nativo ou o canal previsto na Bíblia §13.10.~~ **Decidido em 07/12/2026: conector nativo.**
 2. Número: novo, dedicado à captação, ou o atual.
 3. Quem responde a fila, em que horário e com que meta de tempo de primeira resposta.
 4. Quais respostas automáticas o robô pode dar sozinho na fase 1b.

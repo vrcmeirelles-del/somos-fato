@@ -156,6 +156,13 @@ export function descreverEvento(e: Pick<EventoAuditoria, 'acao' | 'dados' | 'ent
     case 'agente.transferir': return `Agente transferiu o atendimento para a equipe: ${s('motivo')}.`;
     case 'agente.registrar': return 'Agente registrou a conversa.';
     case 'titular.optout': return 'Titular pediu para não receber mais contato.';
+    // Atendimento WhatsApp (migração 46)
+    case 'titular.optin': return `Titular voltou a aceitar mensagens${s('canal') ? ` (${rotulo(s('canal'))})` : ''}.`;
+    case 'whatsapp.assumir': return 'Conversa de WhatsApp assumida pela equipe.';
+    case 'whatsapp.transferir': return 'Conversa de WhatsApp transferida para outra pessoa da equipe.';
+    case 'whatsapp.devolver': return 'Conversa de WhatsApp devolvida ao atendimento automático.';
+    case 'whatsapp.encerrar': return 'Conversa de WhatsApp encerrada.';
+    case 'whatsapp.configurar': return `Canal WhatsApp ${s('ativo') === 'true' ? 'ligado' : 'configurado (desligado)'}${s('numero_exibido') ? `: ${s('numero_exibido')}` : ''}.`;
     case 'portal.cadastro': return `Candidato atualizou os dados pessoais no portal (${s('situacao')}).`;
     case 'dossie.ver': return 'Dossiê do candidato aberto (dados pessoais completos).';
     case 'registro.atualizar': return `Registro acadêmico: ${rotulo(s('situacao')).toLowerCase()}${s('numero') ? ` (nº ${s('numero')})` : ''}.`;

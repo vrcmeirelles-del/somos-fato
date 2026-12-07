@@ -26,6 +26,7 @@ Escopos:
 - `agente`: para o agente comercial.
 - `envio` e `conversoes`: caixa de saída e conversões para anúncios (seções 7 e 8).
 - `indicadores`: só leitura de números agregados, para a Vértice (seção 10). Essa chave não aceita outro escopo.
+- `whatsapp`: só para as funções do canal WhatsApp nativo (seção 13), que ficam no próprio Supabase da instituição.
 
 Recomendo uma chave por sistema, por exemplo "RD Station" e "Agente Talos".
 
@@ -443,3 +444,45 @@ Recusas:
 ### Link público `/v#<código>`
 
 Ao abrir, o candidato é levado ao vídeo, e a abertura fica registrada no envio e, quando o envio saiu pela caixa de saída, também como evento `clicada` da mensagem. A página não mostra nenhum dado do candidato. O link para de funcionar quando o vídeo é desativado, ou 365 dias depois do envio.
+
+## 13. Canal WhatsApp nativo (escopo `whatsapp`, migração 46)
+
+Estas funções servem às três Edge Functions da etapa 2 (`whatsapp-webhook`, `whatsapp-enviar` e `whatsapp-despachar`), não a um agente de IA. O robô de primeiro atendimento roda **no banco**, com regras fixas: quem chama só traduz o evento da Meta para o formato abaixo e envia o que o banco devolver. Projeto e desenho completos em `ATENDIMENTO-WHATSAPP.md`.
+
+Com o canal desligado em Atendimento WhatsApp → Configuração, todas as funções devolvem `503` (`57014`). O `phone_number_id` do evento precisa ser o configurado na instituição; outro número devolve `404`.
+
+### `rpc_api_wa_receber`
+
+Parâmetros: `p_chave` e `p_evento`. O evento, já normalizado pela Edge Function:
+
+| Campo | Conteúdo |
+|---|---|
+| `phone_number_id` | Número da instituição na Meta (obrigatório) |
+| `wa_id` | Telefone do candidato, com DDI |
+| `nome` | Nome do perfil no WhatsApp |
+| `id_externo` | Identificador da mensagem na Meta. Repetido, o evento é ignorado (`duplicada: true`) |
+| `tipo` | `texto`, `resposta` (toque em botão ou lista) ou `midia` |
+| `texto`, `opcao_id` | Texto digitado; ou o `id` da opção tocada |
+| `midia` | `audio`, `imagem`, `documento`… O arquivo **não** é baixado nem guardado |
+
+Devolve `conversa_id`, `duplicada` e `saida`: as respostas do robô já reservadas para envio, cada uma com `id`, `para`, `tipo` (`texto`, `botoes` ou `lista`), `texto` e `opcoes`. Botões: lista de `{id, titulo}`. Lista: `{botao, itens: [{id, titulo, descricao}]}`.
+
+### `rpc_api_wa_saida`
+
+Parâmetros: `p_chave` e `p_limite` (padrão 50, máximo 200). Reserva e devolve as mensagens pendentes (respostas da equipe, vídeos), no mesmo formato de `saida`. Uma reserva sem confirmação volta à fila em 2 minutos; depois de 3 tentativas, a mensagem fica como `falhou`. Mensagem cuja janela de 24 horas fechou não é reservada: fica `falhou`, porque fora da janela só sai mensagem-modelo aprovada pela Meta [Não verificado: regra vigente da Meta a confirmar na ativação].
+
+### `rpc_api_wa_status`
+
+Parâmetros: `p_chave` e `p_itens` (até 500). Dois usos:
+- resultado do envio: `{id, status: "enviada", id_externo}` ou `{id, status: "falhou", erro}`. A falha volta para a fila até a terceira tentativa;
+- status da Meta: `{id_externo, status: "entregue" | "lida" | "falhou", erro}`.
+
+Devolve `registrados` e `ignorados`. Status fora de ordem (por exemplo, `lida` de mensagem ainda reservada) é ignorado.
+
+### O que o banco garante, independentemente de quem chama
+
+- O candidato que escreve "sair" ou "parar" é descadastrado do WhatsApp na hora, e o robô para de responder até ele pedir para voltar.
+- Reclamação, assunto jurídico, menor de idade, colégio ou curso técnico, aproveitamento de estudos, áudio e pedido de atendente vão para a fila da equipe.
+- O robô não informa valor que não esteja na ficha oficial do curso e só envia link do portal quando existe proposta aprovada e válida; caso contrário, transfere.
+- Inteligência artificial: desligada. A configuração recusa ligá-la nesta fase.
+
