@@ -444,7 +444,7 @@ Decisão do responsável (07/12/2026): a matrícula efetivada no Matrícula 360�
    - Cada leitura da Vértice é auditada, sem dado pessoal na auditoria.
 6. **Pendente.**
    - Do lado da Vértice: função de servidor que lê os eventos, cria o aluno no curso certo, envia as boas-vindas, convida para o Fato & Ordem e devolve o resultado. A sincronização de turma atual da Vértice vincula todos os alunos ao primeiro curso da instituição e precisa ser corrigida antes de ser reaproveitada.
-   - Definir o canal da conversa com o aluno: WhatsApp da Vértice com número próprio, ou passagem do número do atendimento comercial (13.17).
+   - **Canal decidido (07/12/2026): WhatsApp da Vértice com número próprio.** O número do atendimento comercial (13.17) continua só para candidatos; o aluno matriculado conversa com a Vértice. Contratar o número e o provedor exige autorização (serviço pago), e o envio real nasce desligado.
 
 ### 13.19 Vendedor externo: link pessoal e comissão de valor fixo (migração 48, 07/12/2026)
 Decisão do responsável (07/12/2026): o vendedor externo recebe um link pessoal de matrícula. O candidato se inscreve por ele, ou o vendedor faz o cadastro, e o candidato fica vinculado a esse vendedor. Efetivada a matrícula (documentação validada), a comissão entra no extrato do vendedor.
