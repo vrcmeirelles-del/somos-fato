@@ -3,7 +3,7 @@
 import {
   Activity, BarChart3, Landmark, Bot, Building, MessageCircleReply, Wallet, CalendarClock, CalendarDays, ClipboardList, FileCheck2, Gauge, MessagesSquare, PlugZap, BookOpen, Building2, ClipboardCheck, FileText, GraduationCap, HandCoins, HeartHandshake, KanbanSquare, KeyRound,
   LayoutDashboard, LayoutTemplate, LifeBuoy, Send, Inbox, MessageSquareQuote, Megaphone, RefreshCcw, Rocket, RotateCw, School, ScrollText, Settings, ShieldCheck, Target, Users, Workflow, type LucideIcon,
-  Star, Clapperboard, MessageCircle,
+  Star, Clapperboard, MessageCircle, UserCheck,
 } from 'lucide-react';
 import type { Papel } from './tipos';
 
@@ -50,6 +50,7 @@ export const AMBIENTES: Ambiente[] = [
     { rotulo: 'Processo seletivo', rota: (i) => `/ies/${i}/seletivo`, icone: FileCheck2, papeis: ['gestor', 'secretaria', 'coordenador', 'comercial'] },
     { rotulo: 'Matrículas', rota: (i) => `/ies/${i}/matriculas`, icone: ClipboardCheck },
     { rotulo: 'Registro acadêmico', rota: (i) => `/ies/${i}/registro-academico`, icone: FileCheck2, papeis: ['gestor', 'secretaria', 'financeiro'] },
+    { rotulo: 'Alunos na Vértice', rota: (i) => `/ies/${i}/alunos-vertice`, icone: UserCheck, papeis: ['gestor', 'secretaria'] },
     { rotulo: 'Propostas', rota: (i) => `/ies/${i}/propostas`, icone: FileText, papeis: ['gestor', 'comercial'] },
     { rotulo: 'Bolsas e financiamento', rota: (i) => `/ies/${i}/bolsas`, icone: HandCoins, papeis: ['gestor', 'financeiro', 'comercial', 'secretaria', 'coordenador', 'reitoria'] },
   ] },

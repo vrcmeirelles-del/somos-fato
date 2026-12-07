@@ -340,6 +340,7 @@ Decisão do responsável (03/12/2026): a Vértice fica integrada ao Matrícula 3
 3. **Supressão.** NPS N/D abaixo de 5 respostas no recorte.
 4. **Controle.** Cada leitura fica em `api_chamadas`, com o limite de 300 por minuto. Revogar a chave corta a leitura na hora.
 5. **Pendente [Não verificado].** O compartilhamento de números agregados com a Vértice deve constar do contrato entre a instituição e a Vértice.
+6. **Alterada pela 13.18 (07/12/2026):** os alunos matriculados também passam à Vértice, com dados pessoais mínimos e chave própria.
 
 ### 13.15 Coach ao vivo (migração 44, 06/12/2026)
 Pedido do responsável (06/12/2026): implantar a versão 1 e deixar a versão 2 para ativação futura.
@@ -422,6 +423,28 @@ Decisão do responsável (07/12/2026): o atendimento pelo WhatsApp fica **dentro
 6. **Dados.** Mídia recebida não é baixada nem guardada; documentos entram só pelo portal. Texto das conversas apagado após 180 dias [Não verificado: prazo a validar com o encarregado de dados].
 7. **Canal desligado por padrão.** Desligado, nada sai: o gestor testa no simulador, com telefones e nomes fictícios. Ligar exige o número na Meta, a chave de integração com o escopo `whatsapp` e as Edge Functions da etapa 2. Ambiente de demonstração não liga.
 8. **Pendente (etapas 2 a 6):** Edge Functions, número de teste da Meta, ensaio com a equipe, número real, verificação da empresa e mensagens-modelo. O custo de mensagens-modelo da Meta exige autorização [Não verificado: tabela vigente].
+
+### 13.18 Alunos matriculados para a Vértice: acolhida na efetivação (migração 47, 07/12/2026)
+Decisão do responsável (07/12/2026): a matrícula efetivada no Matrícula 360° leva o aluno à Vértice, que faz a acolhida (boas-vindas e primeiro acesso) e o convite ao Fato & Ordem. A acolhida acontece na efetivação, sem esperar o prazo de arrependimento. **Altera a 13.14:** além dos números agregados, passam dados pessoais mínimos do aluno matriculado.
+1. **O que vai para a Vértice:**
+   - nome, CPF, e-mail, celular e preferência de contato (quem pediu para não receber WhatsApp continua sem receber);
+   - curso (com o código do curso na Vértice), coorte, número de matrícula, data da efetivação e o indicador de menor de idade.
+   - **Não vão:** documentos, RG, endereço e dados do representante legal. Ficam com a secretaria.
+2. **Como vai.**
+   - O Matrícula 360° não envia nada sozinho: registra eventos (efetivada, atualizada, cancelada, removida), e a Vértice os lê pela interface de integração, com chave de escopo exclusivo `vertice_alunos`.
+   - O evento guarda só o código da oportunidade; os dados são montados no momento da leitura.
+   - Alteração de nome, contato, CPF, número de matrícula, curso ou coorte gera um evento de atualização.
+   - Cancelamento, inclusive por arrependimento, gera "cancelada" para a Vértice desativar o acesso. Eliminação de dados do titular gera "removida", sem nenhum dado.
+3. **Retorno da Vértice.** A Vértice informa o resultado da acolhida (acolhido, curso sem correspondência, erro) e a situação do convite ao Fato & Ordem (enviado, confirmado, recusado). O aluno acolhido aparece na etapa comercial 13 (Acolhimento), e a acolhida fica na auditoria da ficha.
+4. **Fato & Ordem.** O vínculo depende da confirmação do próprio aluno, do lado da Vértice. Nenhum sistema vincula sozinho.
+5. **Governança.**
+   - Nasce desligada. Para ligar, o gestor declara que o contrato com a Vértice cobre o compartilhamento; o banco registra quem declarou e quando [Não verificado: cláusula de tratamento de dados a validar com o jurídico e o encarregado de dados].
+   - Ao ligar, o gestor pode incluir as matrículas efetivadas nos últimos 180 dias.
+   - Tela Conversão e Matrículas → Alunos na Vértice: gestor e secretaria acompanham; só o gestor corresponde cursos, liga, desliga e reenvia. A tela mostra o nome, nunca o CPF.
+   - Cada leitura da Vértice é auditada, sem dado pessoal na auditoria.
+6. **Pendente.**
+   - Do lado da Vértice: função de servidor que lê os eventos, cria o aluno no curso certo, envia as boas-vindas, convida para o Fato & Ordem e devolve o resultado. A sincronização de turma atual da Vértice vincula todos os alunos ao primeiro curso da instituição e precisa ser corrigida antes de ser reaproveitada.
+   - Definir o canal da conversa com o aluno: WhatsApp da Vértice com número próprio, ou passagem do número do atendimento comercial (13.17).
 
 ---
 

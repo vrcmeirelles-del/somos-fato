@@ -450,3 +450,18 @@ export interface PainelWa {
   indicadores: { conversas: number; transferidas: number; aguardando: number; em_atendimento: number; primeira_resposta_min: number | null; leads: number; links: number; descadastros: number };
   conversas: ConversaWaResumo[];
 }
+
+// migração 47: ponte de alunos com a Vértice
+export interface EventoVertice {
+  id: number; tipo: 'efetivada' | 'atualizada' | 'cancelada' | 'removida'; campos: string[]; origem: 'automatica' | 'inclusao' | 'reenvio' | 'demonstracao';
+  criado_em: string; lido_em: string | null; leituras: number; resultado: 'acolhido' | 'pendente_curso' | 'erro' | 'ignorado' | null; resultado_detalhe: string | null;
+  resultado_em: string | null; convite_fo: 'enviado' | 'confirmado' | 'recusado' | null; convite_fo_em: string | null; oportunidade_id: number; nome: string;
+  curso: string | null; codigo_vertice: string | null; tem_cpf: boolean;
+}
+export interface AlunosVertice {
+  pode_configurar: boolean; demonstracao: boolean;
+  config: { ativo: boolean; ativado_em: string | null; contrato_declarado_em: string | null; contrato_declarado_por: string | null; chave: boolean; ultima_leitura: string | null };
+  indicadores: { efetivadas: number; aguardando: number; acolhidos: number; atencao: number; cancelados: number; convites: number; convites_confirmados: number };
+  cursos: { id: number; nome: string; campus: string; codigo_vertice: string | null }[] | null;
+  eventos: EventoVertice[];
+}

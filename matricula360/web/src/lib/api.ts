@@ -3,7 +3,7 @@ import { criarCliente, type Cliente, type Config, ErroApi } from './supabase';
 import type {
   AcessosIes, Bi, Detalhe, Estrutura, Eu, EventoAuditoria, Fila, IesMaster, ItemOportunidade, Pagina, Pendencia, PropostaLista,
   ResultadoMaim, StatusProposta, Etapa, Dimensao, Canal, Papel, Central, ItemAgenda, Permissoes, Exportacao, Planejamento, RegistroConcorrencia, Campanhas, Funis, FunilOportunidade, VersaoFunil, Performance, Recuperacao, Recuperavel, Academia, Relacionamento, Formulario, SolicitacaoTitular, DocumentosOp, Evento, Seletivo, Comunicacao, FormularioPublico, PortalDados, ItemChecklist, PortalSeletivo, PortalMatricula, Bolsas, PortalBolsas, Rematricula, PortalRematricula, Casos, Campo, LeadCampo, Pesquisas, PortalPesquisa, CriterioBanca, Banca, Aproveitamento, DisciplinaAproveitamento, Conversas, Financeiro, Polos, Egressos, Automacoes, BiExecutivo, Implantacao, Convite, ConvitePublico, DadosAceite, CodigoAceite, ComprovanteAceite, Agente, FilaRegistro, Dossie, PortalCadastro, Paginas, PaginaPublica, Segmentos, PreviaSegmento, FiltroSegmento, Disparo, Fluxo, Envios, Marketing, ResultadoImportacao, DescadastroPublico, Scripts, Reputacao, Coach, CoachResumo, Videos, VideosOp, EnvioVideo, VideoPublico,
-  PainelWa, ConversaWa,
+  PainelWa, ConversaWa, AlunosVertice,
 } from './tipos';
 
 let cliente: Cliente | null = null;
@@ -227,6 +227,10 @@ export const api = {
   configurarVideos: (ies: number, endereco: string | null, rastreado: boolean) => c().rpc<{ endereco_publico: string | null }>('rpc_configurar_videos', { p_ies: ies, p_endereco_publico: endereco, p_link_rastreado: rastreado }),
   videosOp: (op: number) => c().rpc<VideosOp>('rpc_videos_op', { p_op: op }),
   enviarVideo: (op: number, video: number, canal: 'whatsapp' | 'email' | 'manual') => c().rpc<EnvioVideo>('rpc_enviar_video', { p_op: op, p_video: video, p_canal: canal }),
+  // migração 47: ponte de alunos com a Vértice
+  alunosVertice: (ies: number, filtro = 'todos') => c().rpc<AlunosVertice>('rpc_vertice_alunos', { p_ies: ies, p_filtro: filtro }),
+  configurarAlunosVertice: (ies: number, dados: Record<string, unknown>) => c().rpc<{ ativo: boolean; cursos: number; incluidos: number }>('rpc_vertice_alunos_configurar', { p_ies: ies, p_dados: dados }),
+  reenviarAlunosVertice: (ies: number, ops: number[]) => c().rpc<{ reenviados: number }>('rpc_vertice_alunos_reenviar', { p_ies: ies, p_ops: ops }),
   // migração 46: atendimento WhatsApp nativo
   waPainel: (ies: number, filtro = 'fila') => c().rpc<PainelWa>('rpc_wa_painel', { p_ies: ies, p_filtro: filtro }),
   waConversa: (id: number) => c().rpc<ConversaWa>('rpc_wa_conversa', { p_id: id }),

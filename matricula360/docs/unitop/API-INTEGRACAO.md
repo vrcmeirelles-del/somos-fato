@@ -27,6 +27,7 @@ Escopos:
 - `envio` e `conversoes`: caixa de saída e conversões para anúncios (seções 7 e 8).
 - `indicadores`: só leitura de números agregados, para a Vértice (seção 10). Essa chave não aceita outro escopo.
 - `whatsapp`: só para as funções do canal WhatsApp nativo (seção 13), que ficam no próprio Supabase da instituição.
+- `vertice_alunos`: só para a Vértice ler os alunos matriculados e devolver o resultado da acolhida (seção 14). Contém dados pessoais; essa chave não aceita outro escopo.
 
 Recomendo uma chave por sistema, por exemplo "RD Station" e "Agente Talos".
 
@@ -485,4 +486,37 @@ Devolve `registrados` e `ignorados`. Status fora de ordem (por exemplo, `lida` d
 - Reclamação, assunto jurídico, menor de idade, colégio ou curso técnico, aproveitamento de estudos, áudio e pedido de atendente vão para a fila da equipe.
 - O robô não informa valor que não esteja na ficha oficial do curso e só envia link do portal quando existe proposta aprovada e válida; caso contrário, transfere.
 - Inteligência artificial: desligada. A configuração recusa ligá-la nesta fase.
+
+## 14. Alunos matriculados para a Vértice (escopo `vertice_alunos`, migração 47)
+
+A matrícula efetivada vira evento; a Vértice lê os eventos, faz a acolhida do aluno e o convite ao Fato & Ordem, e devolve o resultado. Com a ponte desligada em Conversão e Matrículas → Alunos na Vértice, as duas funções devolvem `503` (`57014`).
+
+### `rpc_api_vertice_alunos`
+
+Parâmetros: `p_chave`, `p_apos` (último `evento_id` já processado; padrão 0) e `p_limite` (padrão 100, máximo 200).
+
+Devolve `itens`, `ultimo_id` e `ha_mais`. Guarde `ultimo_id` e passe-o como `p_apos` na próxima leitura; repetir uma leitura é seguro, porque os eventos não somem ao serem lidos. Cada item:
+
+| Campo | Conteúdo |
+|---|---|
+| `evento_id` | Ordem do evento na instituição |
+| `tipo` | `efetivada`, `atualizada`, `cancelada` ou `removida` |
+| `campos` | Em `atualizada`: o que mudou (`nome`, `email`, `celular`, `contato`, `cpf`, `numero_matricula`, `curso`, `coorte`) |
+| `aluno.id_m360` | Identificador estável do aluno no Matrícula 360° (use como chave do lado da Vértice) |
+| `aluno.nome`, `cpf`, `email`, `celular` | Celular no formato `+55DDDNÚMERO` |
+| `aluno.aceita_whatsapp`, `aceita_email` | Falso quando o aluno pediu descadastro ou o contato é inválido: **respeite** |
+| `aluno.menor_de_idade` | Indicador; os dados do representante legal não são enviados |
+| `aluno.curso` | `id_m360`, `nome`, `turno`, `modalidade`, `nivel`, `campus` e `codigo_vertice` (código do curso na Vértice, ou nulo se a instituição ainda não fez a correspondência) |
+| `aluno.coorte`, `numero_matricula`, `efetivada_em`, `situacao` | `situacao`: `efetivada` ou `nao_efetivada` (no momento da leitura) |
+| `cancelada_em` | Em `cancelada` |
+
+Em `cancelada` e `removida`, `aluno` traz só `id_m360`: desative o acesso (cancelada) ou apague os dados do aluno (removida). Os dados são montados no momento da leitura: um evento antigo relido traz o cadastro atual.
+
+### `rpc_api_vertice_alunos_resultado`
+
+Parâmetros: `p_chave` e `p_itens` (até 500). Cada item identifica o evento por `evento_id` (ou o aluno por `id_m360`, que aponta a última efetivação) e traz pelo menos um destes:
+- `resultado`: `acolhido`, `pendente_curso` (curso sem correspondência), `erro` ou `ignorado`, com `detalhe` opcional (até 300 caracteres, **sem dado pessoal**) e `vertice_ref` opcional;
+- `convite_fato_ordem`: `enviado`, `confirmado` ou `recusado`.
+
+Devolve `registrados` e `ignorados`. Item de evento ainda não lido, de outra instituição ou com valor inválido é ignorado. `acolhido` marca a etapa comercial 13 (Acolhimento) na ficha do aluno.
 

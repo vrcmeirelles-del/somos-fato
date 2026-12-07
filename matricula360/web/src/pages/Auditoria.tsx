@@ -156,6 +156,12 @@ export function descreverEvento(e: Pick<EventoAuditoria, 'acao' | 'dados' | 'ent
     case 'agente.transferir': return `Agente transferiu o atendimento para a equipe: ${s('motivo')}.`;
     case 'agente.registrar': return 'Agente registrou a conversa.';
     case 'titular.optout': return 'Titular pediu para não receber mais contato.';
+    // Ponte de alunos com a Vértice (migração 47)
+    case 'vertice.configurar': return `Ponte de alunos com a Vértice ${s('ativo') === 'true' ? 'ligada' : 'desligada'}${s('contrato_declarado') === 'true' ? ', com declaração do contrato' : ''}${s('cursos') ? `; ${s('cursos')} curso(s) corresponde(m)` : ''}${s('incluidos') ? `; ${s('incluidos')} matrícula(s) anterior(es) incluída(s)` : ''}.`;
+    case 'vertice.alunos_lidos': return `A Vértice leu ${s('quantidade')} registro(s) de alunos matriculados.`;
+    case 'vertice.aluno_acolhido': return 'Aluno acolhido na Vértice (primeiro acesso liberado).';
+    case 'vertice.convite_fato_ordem': return `Convite ao Fato & Ordem: ${({ enviado: 'enviado', confirmado: 'confirmado pelo aluno', recusado: 'recusado pelo aluno' } as Record<string, string>)[s('situacao')] ?? s('situacao')}.`;
+    case 'vertice.reenviar': return `${s('quantidade')} aluno(s) reenviado(s) à Vértice.`;
     // Atendimento WhatsApp (migração 46)
     case 'titular.optin': return `Titular voltou a aceitar mensagens${s('canal') ? ` (${rotulo(s('canal'))})` : ''}.`;
     case 'whatsapp.assumir': return 'Conversa de WhatsApp assumida pela equipe.';
