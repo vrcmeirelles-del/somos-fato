@@ -2,6 +2,21 @@
 -- Para o SQL Editor do projeto jbimijcvvekomovodfze. Requer as migrações anteriores (até a 047).
 -- CONFIRA o projeto na URL antes de executar. Idempotente. Transação única. A última linha deve ser commit;
 begin;
+do $pre$
+begin
+  if to_regclass('public.vertice_student_registry') is not null then
+    raise exception 'PROJETO ERRADO: este é o banco da Vértice. Abra o projeto jbimijcvvekomovodfze (Matrícula 360°) e rode de novo.';
+  end if;
+  if to_regclass('public.matriz_permissoes') is null or to_regclass('public.oportunidades') is null then
+    raise exception 'PROJETO ERRADO ou banco vazio: não achei as tabelas do Matrícula 360°. Confira se a URL contém jbimijcvvekomovodfze.';
+  end if;
+  if to_regclass('public.vertice_alunos_eventos') is null then
+    raise exception 'Falta a migração 47: aplique antes 047A e 047B.';
+  end if;
+  if to_regclass('public.wa_conversas') is null then
+    raise exception 'Falta a migração 46: aplique antes 046A, 046B e 046C.';
+  end if;
+end $pre$;
 -- Matrícula 360° — migração 48: vendedor externo, link pessoal de matrícula e comissões de valor fixo.
 --   * Decisão do responsável (07/12/2026): o vendedor externo recebe um link pessoal; o candidato se inscreve por ele (ou o
 --     vendedor o cadastra) e a matrícula fica atribuída a esse vendedor. Efetivada a matrícula (documentação validada), a
@@ -397,5 +412,7 @@ do $$ declare f record; begin
   end loop;
 end $$;
 select privado.conceder_publico();
+
+select 'OK: parte A da migração 48 aplicada. Agora rode a 048B.' as resultado;
 
 commit;

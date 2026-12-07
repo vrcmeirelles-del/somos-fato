@@ -2,6 +2,16 @@
 -- Para o SQL Editor do projeto jbimijcvvekomovodfze. Requer a PARTE A da migração 48 já aplicada.
 -- CONFIRA o projeto na URL antes de executar. Idempotente. Transação única. A última linha deve ser commit;
 begin;
+do $pre$
+begin
+  if to_regclass('public.vertice_student_registry') is not null then
+    raise exception 'PROJETO ERRADO: este é o banco da Vértice. Abra o projeto jbimijcvvekomovodfze (Matrícula 360°) e rode de novo.';
+  end if;
+  if to_regclass('public.vendedores') is null or to_regclass('public.comissoes') is null
+     or to_regprocedure('privado.vc_vendedor(bigint)') is null then
+    raise exception 'Falta a PARTE A: aplique antes o arquivo APLICAR-048A-NO-SQL-EDITOR.sql (e confira que ele terminou sem erro).';
+  end if;
+end $pre$;
 -- (continuação da migração 48)
 -- ---------------------------------------------------------------- área do vendedor
 create or replace function public.rpc_vendedor_cadastrar(p_ies bigint, p_dados jsonb)
@@ -367,5 +377,7 @@ grant execute on function public.rpc_vendedor_cadastrar(bigint, jsonb), public.r
   public.rpc_comissoes_pagar(bigint, bigint[], date, text), public.rpc_comissao_cancelar(bigint, text),
   public.rpc_master_criar_demo(text), public.rpc_restaurar_demo(bigint) to authenticated;
 select privado.conceder_publico();
+
+select 'OK: migração 48 completa. Agora rode o VERIFICAR-048.' as resultado;
 
 commit;
