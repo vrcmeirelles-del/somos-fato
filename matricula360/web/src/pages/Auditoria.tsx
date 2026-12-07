@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useSessao } from '../components/Layout';
 import { Cartao, Estado, Titulo } from '../components/ui';
 import { api } from '../lib/api';
-import { dataHora, rotulo } from '../lib/formato';
+import { dataHora, moeda, rotulo } from '../lib/formato';
 import { useCarregar } from '../lib/hooks';
 import type { EventoAuditoria } from '../lib/tipos';
 
@@ -156,6 +156,17 @@ export function descreverEvento(e: Pick<EventoAuditoria, 'acao' | 'dados' | 'ent
     case 'agente.transferir': return `Agente transferiu o atendimento para a equipe: ${s('motivo')}.`;
     case 'agente.registrar': return 'Agente registrou a conversa.';
     case 'titular.optout': return 'Titular pediu para não receber mais contato.';
+    // Vendedor externo e comissões (migração 48)
+    case 'vendedor.criar': return `Vendedor externo recebeu o link pessoal (/m/${s('codigo')}).`;
+    case 'vendedor.atualizar': return `Vendedor externo ${s('ativo') === 'false' ? 'suspenso' : 'atualizado'}${s('novo_codigo') === 'true' ? '; link anterior substituído' : ''}.`;
+    case 'vendedor.cadastrar': return `Vendedor externo cadastrou candidato${s('situacao') === 'disputa' ? ' já em atendimento (disputa)' : s('situacao') === 'atribuida' ? ' (atribuído a ele)' : ' já vinculado a outro vendedor'}.`;
+    case 'venda.registrar': return 'Candidato já existente chegou por vendedor externo: atribuição em disputa.';
+    case 'venda.decidir': return `Disputa decidida: ${s('atribuida') === 'true' ? 'atribuído ao vendedor' : 'atribuição recusada'} (${s('motivo')}).`;
+    case 'comissao.lancar': return `Comissão de ${moeda(Number(s('valor_centavos') || 0))} lançada (${rotulo(s('categoria'))}), em carência.`;
+    case 'comissao.cancelar': return `Comissão cancelada${s('automatico') === 'true' ? ' (matrícula desfeita)' : s('motivo') ? `: ${s('motivo')}` : ''}.`;
+    case 'comissao.estornar': return `Estorno de comissão lançado (${moeda(Number(s('valor_centavos') || 0))}), a descontar no próximo pagamento.`;
+    case 'comissoes.pagar': return `Pagamento de comissões registrado: ${s('quantidade')} lançamento(s), ${moeda(Number(s('total_centavos') || 0))}, referência ${s('referencia')}.`;
+    case 'comissoes.configurar': return `Comissões de vendedores externos: link ${s('ativo') === 'true' ? 'ligado' : 'desligado'}${s('declaracao_contrato') === 'true' ? ', com declaração do contrato' : ''}.`;
     // Ponte de alunos com a Vértice (migração 47)
     case 'vertice.configurar': return `Ponte de alunos com a Vértice ${s('ativo') === 'true' ? 'ligada' : 'desligada'}${s('contrato_declarado') === 'true' ? ', com declaração do contrato' : ''}${s('cursos') ? `; ${s('cursos')} curso(s) corresponde(m)` : ''}${s('incluidos') ? `; ${s('incluidos')} matrícula(s) anterior(es) incluída(s)` : ''}.`;
     case 'vertice.alunos_lidos': return `A Vértice leu ${s('quantidade')} registro(s) de alunos matriculados.`;

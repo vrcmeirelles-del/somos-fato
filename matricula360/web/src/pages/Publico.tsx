@@ -59,14 +59,16 @@ export function InscricaoConcluida({ fim }: { fim: { mensagem: string; portal?: 
 }
 
 // Formulário de inscrição (usado pelo formulário público e pelas páginas de captação). Envia a origem (UTM, gclid, fbclid, página).
-export function FormInscricao({ slug, d, origem, aoConcluir, botao = 'Enviar inscrição' }: { slug: string; d: TForm; origem: Record<string, string>;
-  aoConcluir: (r: { mensagem: string; portal?: string }) => void; botao?: string }) {
+export function FormInscricao({ slug, d, origem, aoConcluir, botao = 'Enviar inscrição', enviar }: { slug: string; d: TForm; origem: Record<string, string>;
+  aoConcluir: (r: { mensagem: string; portal?: string }) => void; botao?: string;
+  enviar?: (dados: Record<string, unknown>) => Promise<{ mensagem: string; portal?: string }> }) {
   const inicio = useRef(Date.now());
   const acao = useAcao();
   const [dados, setDados] = useState({ nome: '', email: '', telefone: '', curso_id: '', aceite: false, site: '' });
   return (
     <form className="mt-4 space-y-3 rounded-xl border border-linha bg-white p-5" onSubmit={(e) => { e.preventDefault(); void acao.executar(async () => {
-      const r = await publico.inscrever(slug, { ...dados, curso_id: Number(dados.curso_id), versao_consentimento: d.versao_consentimento, tempo_ms: Date.now() - inicio.current, origem });
+      const corpo = { ...dados, curso_id: Number(dados.curso_id), versao_consentimento: d.versao_consentimento, tempo_ms: Date.now() - inicio.current, origem };
+      const r = enviar ? await enviar(corpo) : await publico.inscrever(slug, corpo);
       const v = new URLSearchParams(location.search).get('v');
       if (v && r.portal) await publico.vincularVisita(r.portal, v).catch(() => undefined);
       aoConcluir({ mensagem: r.mensagem, portal: r.portal }); return r.mensagem; }); }}>
@@ -74,7 +76,7 @@ export function FormInscricao({ slug, d, origem, aoConcluir, botao = 'Enviar ins
       <Campo rotulo="E-mail"><input className="campo" type="email" required autoComplete="email" value={dados.email} onChange={(e) => setDados({ ...dados, email: e.target.value })} /></Campo>
       {d.pede_telefone && <Campo rotulo="Celular (opcional)"><input className="campo" inputMode="tel" autoComplete="tel" value={dados.telefone} onChange={(e) => setDados({ ...dados, telefone: e.target.value })} /></Campo>}
       <Campo rotulo="Curso de interesse"><select className="campo" required value={dados.curso_id} onChange={(e) => setDados({ ...dados, curso_id: e.target.value })}>
-        <option value="">Selecione…</option>{d.cursos.map((c) => <option key={c.id} value={c.id}>{c.nome} · {rotulo(c.turno)} · {rotulo(c.modalidade)} · {c.campus}</option>)}</select></Campo>
+        <option value="">Selecione…</option>{d.cursos.map((c) => <option key={c.id} value={c.id}>{[c.nome, rotulo(c.turno), rotulo(c.modalidade), c.campus].filter(Boolean).join(' · ')}</option>)}</select></Campo>
       {/* Campo-isca: invisível para pessoas; robôs costumam preencher. */}
       <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
         <label>Site<input tabIndex={-1} autoComplete="off" value={dados.site} onChange={(e) => setDados({ ...dados, site: e.target.value })} /></label></div>

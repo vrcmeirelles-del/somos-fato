@@ -51,6 +51,7 @@ export const AMBIENTES: Ambiente[] = [
     { rotulo: 'Matrículas', rota: (i) => `/ies/${i}/matriculas`, icone: ClipboardCheck },
     { rotulo: 'Registro acadêmico', rota: (i) => `/ies/${i}/registro-academico`, icone: FileCheck2, papeis: ['gestor', 'secretaria', 'financeiro'] },
     { rotulo: 'Alunos na Vértice', rota: (i) => `/ies/${i}/alunos-vertice`, icone: UserCheck, papeis: ['gestor', 'secretaria'] },
+    { rotulo: 'Vendedores e comissões', rota: (i) => `/ies/${i}/comissoes`, icone: HandCoins, papeis: ['gestor', 'financeiro', 'reitoria'] },
     { rotulo: 'Propostas', rota: (i) => `/ies/${i}/propostas`, icone: FileText, papeis: ['gestor', 'comercial'] },
     { rotulo: 'Bolsas e financiamento', rota: (i) => `/ies/${i}/bolsas`, icone: HandCoins, papeis: ['gestor', 'financeiro', 'comercial', 'secretaria', 'coordenador', 'reitoria'] },
   ] },

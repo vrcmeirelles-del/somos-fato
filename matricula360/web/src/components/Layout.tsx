@@ -30,7 +30,7 @@ export function Layout({ eu, children }: { eu: Eu; children: ReactNode }) {
   const [busca, setBusca] = useSearchParams();
   const local = useLocation();
   const navegar = useNavigate();
-  const iesUnicas = useMemo(() => [...new Map(eu.escopos.map((e) => [e.ies_id, e.ies_nome])).entries()], [eu]);
+  const iesUnicas = useMemo(() => [...new Map(eu.escopos.filter((e) => e.papel !== 'vendedor_externo').map((e) => [e.ies_id, e.ies_nome])).entries()], [eu]);
   const pedida = Number(params.ies) || Number(busca.get('ies')) || Number(ler(CHAVE_IES)) || null;
   const ies = iesUnicas.some(([id]) => id === pedida) ? pedida : (iesUnicas[0]?.[0] ?? null);
   const est = useCarregar(() => (ies ? api.estrutura(ies) : Promise.resolve(null)), [ies]);
@@ -57,7 +57,7 @@ export function Layout({ eu, children }: { eu: Eu; children: ReactNode }) {
     navegar(`/ies/${v}/${rota}`);
   }
   async function sair() { await api.sair(); navegar('/login'); }
-  const meusPapeis = [...new Set(eu.escopos.filter((e) => e.ies_id === ies).map((e) => rotulo(e.papel) + (e.curso_nome ? ` · ${e.curso_nome}` : e.campus_nome ? ` · campus ${e.campus_nome}` : '')))];
+  const meusPapeis = [...new Set(eu.escopos.filter((e) => e.ies_id === ies && e.papel !== 'vendedor_externo').map((e) => rotulo(e.papel) + (e.curso_nome ? ` · ${e.curso_nome}` : e.campus_nome ? ` · campus ${e.campus_nome}` : '')))];
   const migalhas = trilha(local.pathname);
 
   const menu = (

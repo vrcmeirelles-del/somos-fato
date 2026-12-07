@@ -50,6 +50,7 @@ import { Descadastro, PaginaPublica, VideoPublicoPagina } from './pages/Marketin
 import { Videos } from './pages/Videos';
 import { AtendimentoWhatsapp } from './pages/AtendimentoWhatsapp';
 import { AlunosVertice } from './pages/AlunosVertice';
+import { AreaVendedor, Comissoes, LinkVendedorPublico } from './pages/Vendedores';
 import { Recuperacao } from './pages/Recuperacao';
 import { Relacionamento } from './pages/Relacionamento';
 
@@ -66,8 +67,8 @@ export function App() {
   }, [carregarEu]);
 
   // Área pública (formulário de captação e portal do candidato) não depende de login nem de rpc_me.
-  if (location.pathname.startsWith('/f/') || location.pathname.startsWith('/p/') || location.pathname === '/portal' || location.pathname === '/convite' || location.pathname === '/descadastro' || location.pathname === '/v') {
-    return <Routes><Route path="/f/:slug" element={<FormularioPublico />} /><Route path="/portal" element={<Portal />} /><Route path="/convite" element={<Convite />} /><Route path="/p/:slug" element={<PaginaPublica />} /><Route path="/descadastro" element={<Descadastro />} /><Route path="/v" element={<VideoPublicoPagina />} /></Routes>;
+  if (location.pathname.startsWith('/f/') || location.pathname.startsWith('/m/') || location.pathname.startsWith('/p/') || location.pathname === '/portal' || location.pathname === '/convite' || location.pathname === '/descadastro' || location.pathname === '/v') {
+    return <Routes><Route path="/f/:slug" element={<FormularioPublico />} /><Route path="/portal" element={<Portal />} /><Route path="/convite" element={<Convite />} /><Route path="/p/:slug" element={<PaginaPublica />} /><Route path="/descadastro" element={<Descadastro />} /><Route path="/v" element={<VideoPublicoPagina />} /><Route path="/m/:codigo" element={<LinkVendedorPublico />} /></Routes>;
   }
   if (erroInicio) return <p role="alert" className="p-6 text-erro">{erroInicio}</p>;
   if (!pronto) return <div className="p-6"><Carregando /></div>;
@@ -82,6 +83,8 @@ export function App() {
 function Autenticado({ eu }: { eu: Eu }) {
   const [detalhe, setDetalhe] = useState<number | null>(null);
   const [versao, setVersao] = useState(0);
+  // Vendedor externo (sem outro papel) não usa a casca da equipe: tem área própria, só com os seus candidatos e comissões.
+  if (!eu.usuario.master && eu.escopos.length > 0 && eu.escopos.every((e) => e.papel === 'vendedor_externo')) return <AreaVendedor eu={eu} />;
   return (
     <Layout eu={eu}>
       <Rotas eu={eu} abrir={setDetalhe} versao={versao} />
@@ -145,6 +148,7 @@ function Rotas({ eu, abrir, versao }: { eu: Eu; abrir: (id: number) => void; ver
       <Route path="/ies/:ies/scripts" element={<ExigeIes><Scripts /></ExigeIes>} />
       <Route path="/ies/:ies/videos" element={<ExigeIes><Videos /></ExigeIes>} />
       <Route path="/ies/:ies/whatsapp" element={<ExigeIes><AtendimentoWhatsapp abrirDetalhe={abrir} /></ExigeIes>} />
+      <Route path="/ies/:ies/comissoes" element={<ExigeIes><Comissoes /></ExigeIes>} />
       <Route path="/ies/:ies/alunos-vertice" element={<ExigeIes><AlunosVertice abrirDetalhe={abrir} /></ExigeIes>} />
       <Route path="/ies/:ies/nutricao" element={<ExigeIes><Nutricao /></ExigeIes>} />
       <Route path="/ies/:ies/reputacao" element={<ExigeIes><ReputacaoOnline abrirDetalhe={abrir} /></ExigeIes>} />

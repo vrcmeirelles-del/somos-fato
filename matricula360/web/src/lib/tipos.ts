@@ -1,5 +1,5 @@
 // Formatos devolvidos pelas RPCs do Supabase (migrações 2, 3, 5 e 6).
-export type Papel = 'gestor' | 'reitoria' | 'coordenador' | 'comercial' | 'secretaria' | 'financeiro';
+export type Papel = 'gestor' | 'reitoria' | 'coordenador' | 'comercial' | 'secretaria' | 'financeiro' | 'vendedor_externo';
 export type Etapa = 'novo' | 'contato' | 'inscrito' | 'pre_matricula' | 'matricula_comercial' | 'confirmado' | 'perdido' | 'cancelado';
 export type Dimensao = 'documental' | 'financeira' | 'academica';
 export type Canal = 'email' | 'whatsapp' | 'telefone';
@@ -465,3 +465,32 @@ export interface AlunosVertice {
   cursos: { id: number; nome: string; campus: string; codigo_vertice: string | null }[] | null;
   eventos: EventoVertice[];
 }
+
+// migração 48: vendedor externo e comissões
+export type CategoriaComissao = 'pos' | 'graduacao_presencial' | 'graduacao_ead';
+export type SituacaoComissao = 'carencia' | 'a_pagar' | 'paga' | 'cancelada';
+export type ValoresComissao = Record<CategoriaComissao, number | null>;
+export interface LinkVendedor extends FormularioPublico { vendedor: string; coorte: string }
+export interface LancamentoVendedor { id: number; tipo: 'comissao' | 'estorno'; categoria: CategoriaComissao; valor_centavos: number; situacao: SituacaoComissao;
+  efetivada_em: string; liberada_em: string; paga_em: string | null; pagamento_ref: string | null; motivo: string | null; aluno: string | null }
+export interface AlunoVendedor { oportunidade_id: number; nome: string; curso: string; coorte: string; criado_em: string; etapa: string;
+  atribuicao: 'atribuida' | 'disputa' | 'recusada'; origem: 'link_aluno' | 'vendedor' | 'demonstracao';
+  documentos: { descricao: string; situacao: 'aprovado' | 'enviado' | 'recusado' | 'pendente' }[];
+  comissao: { valor_centavos: number; situacao: SituacaoComissao; liberada_em: string } | null }
+export interface PainelVendedor { vendedor: { id: number; nome: string; codigo: string; ativo: boolean; regiao: string | null }; ies_id: number; instituicao: string;
+  link_ativo: boolean; valores: ValoresComissao; dias_carencia: number; cursos: { id: number; nome: string; modalidade: string; nivel: string }[];
+  alunos: AlunoVendedor[]; extrato: LancamentoVendedor[]; totais: { carencia: number; a_pagar: number; pago: number; matriculas: number } }
+export interface VendedorResumo { id: number; nome: string; codigo: string; regiao: string | null; ativo: boolean; com_login: boolean; acesso_ativo: boolean;
+  cadastros: number; matriculas: number; carencia: number; a_pagar: number; pago: number }
+export interface DisputaVenda { oportunidade_id: number; aluno: string; curso: string; etapa: string; vendedor: string; vendedor_id: number; origem: string;
+  motivo: string | null; criado_em: string; responsavel: string | null; oportunidade_criada_em: string }
+export interface LancamentoComissao extends Omit<LancamentoVendedor, 'aluno'> { vendedor_id: number; vendedor: string; oportunidade_id: number | null;
+  aluno: string | null; curso: string | null; paga_por: string | null; estorno_de: number | null }
+export interface PainelComissoes {
+  config: { ativo: boolean; formulario_id: number | null; formulario: string | null; dias_disputa: number; dias_carencia: number; dias_estorno: number;
+    contrato_declarado_em: string | null; contrato_declarado_por: string | null };
+  pode_configurar: boolean; pode_pagar: boolean; pode_decidir: boolean;
+  formularios: { id: number; titulo: string; coorte: string }[]; valores: ValoresComissao;
+  tabela: { categoria: CategoriaComissao; valor_centavos: number; vigente_desde: string; criado_por: string | null }[];
+  vendedores: VendedorResumo[]; disputas: DisputaVenda[]; lancamentos: LancamentoComissao[];
+  resumo: { carencia: number; a_pagar: number; pago: number; disputas: number } }

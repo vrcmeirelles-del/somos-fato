@@ -299,6 +299,7 @@ Cada curso só entra em captação com ficha preenchida e aprovada no sistema. A
 | Estorno em cancelamento ou desistência no prazo legal | ☐ sim, até [N] dias |
 | Matrícula fechada pelo agente de IA | crédito para: [EQUIPE / NINGUÉM / RESPONSÁVEL DA CARTEIRA] |
 | Aprovação | Direção e RH |
+| Vendedor externo (link pessoal, migração 48) | valor fixo por matrícula efetivada: pós R$ 150, graduação presencial R$ 150, EAD e semipresencial R$ 75; carência de 7 dias; estorno até 30 dias da efetivação; candidato já em atendimento vai para disputa decidida pelo gestor. Confirmar: ☐ valores ☐ prazos ☐ contrato com o vendedor |
 
 Fica vedado incentivo que estimule matrícula inadequada ao perfil do candidato (§28).
 
@@ -306,6 +307,7 @@ Fica vedado incentivo que estimule matrícula inadequada ao perfil do candidato 
 
 | Ponto | Fundamento a verificar | Parecer | Responsável | Data |
 |---|---|---|---|---|
+| Vendedor externo: enquadramento e documento fiscal | [Não verificado] Lei 4.886/1965 (representação comercial) ou prestação de serviço; NF/RPA; risco de vínculo (CLT, arts. 2º e 3º) | | | |
 | Oferta transmitida pelo agente obriga a instituição | [Não verificado] CDC, art. 30 | | | |
 | Publicidade e prática abusiva (urgência, escassez) | [Não verificado] CDC, arts. 37 e 39 | | | |
 | Base legal por canal de captação e no recontato de bases antigas | [Não verificado] LGPD, art. 7º | | | |

@@ -3,7 +3,7 @@ import { criarCliente, type Cliente, type Config, ErroApi } from './supabase';
 import type {
   AcessosIes, Bi, Detalhe, Estrutura, Eu, EventoAuditoria, Fila, IesMaster, ItemOportunidade, Pagina, Pendencia, PropostaLista,
   ResultadoMaim, StatusProposta, Etapa, Dimensao, Canal, Papel, Central, ItemAgenda, Permissoes, Exportacao, Planejamento, RegistroConcorrencia, Campanhas, Funis, FunilOportunidade, VersaoFunil, Performance, Recuperacao, Recuperavel, Academia, Relacionamento, Formulario, SolicitacaoTitular, DocumentosOp, Evento, Seletivo, Comunicacao, FormularioPublico, PortalDados, ItemChecklist, PortalSeletivo, PortalMatricula, Bolsas, PortalBolsas, Rematricula, PortalRematricula, Casos, Campo, LeadCampo, Pesquisas, PortalPesquisa, CriterioBanca, Banca, Aproveitamento, DisciplinaAproveitamento, Conversas, Financeiro, Polos, Egressos, Automacoes, BiExecutivo, Implantacao, Convite, ConvitePublico, DadosAceite, CodigoAceite, ComprovanteAceite, Agente, FilaRegistro, Dossie, PortalCadastro, Paginas, PaginaPublica, Segmentos, PreviaSegmento, FiltroSegmento, Disparo, Fluxo, Envios, Marketing, ResultadoImportacao, DescadastroPublico, Scripts, Reputacao, Coach, CoachResumo, Videos, VideosOp, EnvioVideo, VideoPublico,
-  PainelWa, ConversaWa, AlunosVertice,
+  PainelWa, ConversaWa, AlunosVertice, PainelVendedor, PainelComissoes, LinkVendedor,
 } from './tipos';
 
 let cliente: Cliente | null = null;
@@ -227,6 +227,15 @@ export const api = {
   configurarVideos: (ies: number, endereco: string | null, rastreado: boolean) => c().rpc<{ endereco_publico: string | null }>('rpc_configurar_videos', { p_ies: ies, p_endereco_publico: endereco, p_link_rastreado: rastreado }),
   videosOp: (op: number) => c().rpc<VideosOp>('rpc_videos_op', { p_op: op }),
   enviarVideo: (op: number, video: number, canal: 'whatsapp' | 'email' | 'manual') => c().rpc<EnvioVideo>('rpc_enviar_video', { p_op: op, p_video: video, p_canal: canal }),
+  // migração 48: vendedor externo e comissões
+  vendedorPainel: (ies?: number) => c().rpc<PainelVendedor>('rpc_vendedor_painel', { p_ies: ies ?? null }),
+  vendedorCadastrar: (ies: number, dados: Record<string, unknown>) => c().rpc<{ situacao: 'atribuida' | 'disputa' | 'ja_atribuida'; portal: string | null; mensagem: string; aviso: string | null }>('rpc_vendedor_cadastrar', { p_ies: ies, p_dados: dados }),
+  comissoes: (ies: number, filtro: Record<string, unknown> = {}) => c().rpc<PainelComissoes>('rpc_comissoes', { p_ies: ies, p_filtro: filtro }),
+  configurarComissoes: (ies: number, dados: Record<string, unknown>) => c().rpc<{ ativo: boolean }>('rpc_comissoes_configurar', { p_ies: ies, p_dados: dados }),
+  atualizarVendedor: (ies: number, vendedor: number, dados: Record<string, unknown>) => c().rpc<{ id: number; ativo: boolean; codigo: string }>('rpc_vendedor_atualizar', { p_ies: ies, p_vendedor: vendedor, p_dados: dados }),
+  decidirVenda: (op: number, atribuir: boolean, motivo: string) => c().rpc<{ situacao: string; comissao_id: number | null }>('rpc_venda_decidir', { p_op: op, p_atribuir: atribuir, p_motivo: motivo }),
+  pagarComissoes: (ies: number, ids: number[], data: string, referencia: string) => c().rpc<{ pagos: number; total_centavos: number }>('rpc_comissoes_pagar', { p_ies: ies, p_ids: ids, p_data: data, p_referencia: referencia }),
+  cancelarComissao: (id: number, motivo: string) => c().rpc<{ id: number }>('rpc_comissao_cancelar', { p_id: id, p_motivo: motivo }),
   // migração 47: ponte de alunos com a Vértice
   alunosVertice: (ies: number, filtro = 'todos') => c().rpc<AlunosVertice>('rpc_vertice_alunos', { p_ies: ies, p_filtro: filtro }),
   configurarAlunosVertice: (ies: number, dados: Record<string, unknown>) => c().rpc<{ ativo: boolean; cursos: number; incluidos: number }>('rpc_vertice_alunos_configurar', { p_ies: ies, p_dados: dados }),
@@ -337,6 +346,8 @@ export const publico = {
   iniciar,
   formulario: (slug: string) => c().rpcPublico<FormularioPublico>('rpc_publico_formulario', { p_slug: slug }),
   inscrever: (slug: string, dados: Record<string, unknown>) => c().rpcPublico<{ status: string; mensagem: string; portal?: string }>('rpc_publico_inscrever', { p_slug: slug, p_dados: dados }),
+  vendedor: (codigo: string) => c().rpcPublico<LinkVendedor>('rpc_publico_vendedor', { p_codigo: codigo }),
+  inscreverVendedor: (codigo: string, dados: Record<string, unknown>) => c().rpcPublico<{ status: string; mensagem: string; portal?: string }>('rpc_publico_inscrever_vendedor', { p_codigo: codigo, p_dados: dados }),
   portal: (t: string) => c().rpcPublico<PortalDados>('rpc_publico_portal', { p_token: t }),
   pagina: (slug: string, origem?: string) => c().rpcPublico<PaginaPublica>('rpc_publico_pagina', { p_slug: slug, p_origem: origem ?? null }),
   video: (t: string) => c().rpcPublico<VideoPublico>('rpc_publico_video', { p_token: t }),

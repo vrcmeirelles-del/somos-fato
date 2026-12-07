@@ -9,7 +9,7 @@ import { dataHora, moeda, rotulo } from '../lib/formato';
 import { useAcao, useCarregar } from '../lib/hooks';
 import type { ErroApi } from '../lib/supabase';
 
-const PAPEIS = ['gestor', 'reitoria', 'coordenador', 'comercial', 'secretaria', 'financeiro'];
+const PAPEIS = ['gestor', 'reitoria', 'coordenador', 'comercial', 'secretaria', 'financeiro', 'vendedor_externo'];
 
 // Implantação de cliente: checklist, campus e cursos, convites da equipe; na demonstração, restaurar a carga e convite coletivo.
 export function Implantacao() {
@@ -53,12 +53,12 @@ export function Implantacao() {
             {d.pode_gerir && (
               <Detalhes titulo="Novo convite">
                 <form className="grid gap-2 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); void fazer(async () => {
-                  const [tipo, id] = cv.alvo.split(':');
+                  const [tipo, id] = (cv.papel === 'vendedor_externo' ? '' : cv.alvo).split(':');
                   const x = await api.criarConvite(ies!, { nome: cv.nome || null, email: Number(cv.usos_max) > 1 ? null : cv.email, papel: cv.papel, usos_max: Number(cv.usos_max),
                     validade_dias: Number(cv.validade_dias), campus_id: tipo === 'campus' ? Number(id) : null, curso_id: tipo === 'curso' ? Number(id) : null });
                   setLink(`${location.origin}/convite#${x.codigo}`); setCv(vconv); return 'Convite criado. Copie o link abaixo: ele não será exibido de novo.'; }); }}>
                   <Campo rotulo="Perfil"><select className="campo" value={cv.papel} onChange={(e) => setCv({ ...cv, papel: e.target.value })}>{PAPEIS.map((p) => <option key={p} value={p}>{rotulo(p)}</option>)}</select></Campo>
-                  <Campo rotulo="Abrangência"><select className="campo" value={cv.alvo} onChange={(e) => setCv({ ...cv, alvo: e.target.value })}><option value="">Toda a instituição</option>
+                  <Campo rotulo="Abrangência"><select className="campo" value={cv.papel === 'vendedor_externo' ? '' : cv.alvo} disabled={cv.papel === 'vendedor_externo'} onChange={(e) => setCv({ ...cv, alvo: e.target.value })}><option value="">Toda a instituição</option>
                     {d.campus.map((c) => <option key={`c${c.id}`} value={`campus:${c.id}`}>Campus {c.nome}</option>)}
                     {d.cursos.map((c) => <option key={`u${c.id}`} value={`curso:${c.id}`}>{c.nome} · {rotulo(c.turno)}</option>)}</select></Campo>
                   {d.demonstracao && <Campo rotulo="Quantas pessoas (convite coletivo)"><input className="campo" type="number" min={1} max={200} value={cv.usos_max} onChange={(e) => setCv({ ...cv, usos_max: e.target.value })} /></Campo>}
@@ -68,6 +68,7 @@ export function Implantacao() {
                   <Campo rotulo="Validade (dias, até 30)"><input className="campo" type="number" min={1} max={30} value={cv.validade_dias} onChange={(e) => setCv({ ...cv, validade_dias: e.target.value })} /></Campo>
                   <div className="sm:col-span-3"><button className="btn btn-peq" disabled={acao.enviando}>Gerar convite</button></div>
                 </form>
+                {cv.papel === 'vendedor_externo' && <p className="nota mt-1">Vendedor externo não acessa o CRM: vê só os candidatos que trouxe e as próprias comissões. O link pessoal dele aparece em Vendedores e comissões depois do primeiro acesso.</p>}
                 <p className="nota mt-1">O sistema não envia e-mail: copie o link e envie pelo seu canal. A pessoa cria a conta (ou entra com a que já tem) e o acesso é liberado com o perfil escolhido.</p>
               </Detalhes>)}
             {link && <p className="mt-2 break-all rounded bg-fundo p-2 text-xs">{link} <button className="btn btn-fantasma btn-peq" onClick={() => void navigator.clipboard?.writeText(link)}><Copy className="h-3 w-3" aria-hidden />Copiar</button></p>}

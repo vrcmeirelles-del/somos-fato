@@ -446,6 +446,51 @@ Decisão do responsável (07/12/2026): a matrícula efetivada no Matrícula 360�
    - Do lado da Vértice: função de servidor que lê os eventos, cria o aluno no curso certo, envia as boas-vindas, convida para o Fato & Ordem e devolve o resultado. A sincronização de turma atual da Vértice vincula todos os alunos ao primeiro curso da instituição e precisa ser corrigida antes de ser reaproveitada.
    - Definir o canal da conversa com o aluno: WhatsApp da Vértice com número próprio, ou passagem do número do atendimento comercial (13.17).
 
+### 13.19 Vendedor externo: link pessoal e comissão de valor fixo (migração 48, 07/12/2026)
+Decisão do responsável (07/12/2026): o vendedor externo recebe um link pessoal de matrícula. O candidato se inscreve por ele, ou o vendedor faz o cadastro, e o candidato fica vinculado a esse vendedor. Efetivada a matrícula (documentação validada), a comissão entra no extrato do vendedor.
+1. **Valores.** Valor fixo por matrícula efetivada, não percentual:
+   - pós-graduação R$ 150;
+   - graduação presencial R$ 150;
+   - EAD R$ 75 (semipresencial conta como EAD).
+   A tabela é versionada por data de vigência. O valor fica congelado na efetivação: mudar a tabela não altera lançamentos já feitos. Exceção por curso fica para depois.
+2. **Ciclo da comissão.**
+   - **Carência:** 7 dias após a efetivação (ou até o fim do prazo de arrependimento registrado no aceite, o que for maior).
+   - **A pagar:** passada a carência com a matrícula ainda efetivada.
+   - **Paga:** o financeiro registra data e referência da NF/RPA. O pagamento acontece fora do sistema, um vendedor por vez.
+   - **Cancelada:** matrícula desfeita na carência, ou cancelamento manual do gestor com motivo.
+   - **Estorno:** matrícula já paga e desfeita em até 30 dias da efetivação gera lançamento negativo, descontado no próximo pagamento. O sistema recusa pagamento com total negativo.
+3. **Disputa.** Candidato que já estava em atendimento entra como disputa, sem comissão até a decisão do gestor (com motivo). Isso vale para:
+   - oportunidade ativa nos últimos 90 dias;
+   - mesma pessoa, curso e período.
+   Candidato já vinculado a um vendedor não muda de vendedor.
+4. **Acesso.**
+   - Papel novo `vendedor_externo`, por convite do gestor, sempre com abrangência da instituição.
+   - O vendedor não enxerga o CRM nem as telas da equipe. Tem área própria ("Minhas matrículas e comissões") com:
+     - o link;
+     - o cadastro de candidato;
+     - os próprios candidatos (nome, curso, etapa, documentos entregues ou pendentes);
+     - o extrato.
+   - Sem CPF, e-mail, telefone, conteúdo de documento, desconto ou validação.
+   - Gestor, financeiro e reitoria veem Conversão e Matrículas → Vendedores e comissões. Só o gestor configura, decide disputas e cancela lançamentos. Gestor e financeiro registram pagamentos. A lista exporta CSV.
+5. **Consentimento.** Pelo link, o próprio candidato aceita o termo do formulário de base. No cadastro feito pelo vendedor:
+   - a base legal é procedimentos preliminares de contrato;
+   - o vendedor declara que o candidato autorizou;
+   - o candidato recebe o link do portal para conferir os dados e seguir sozinho.
+   O sistema não simula consentimento.
+6. **Governança.**
+   - Nasce desligado. Ligar exige:
+     - o formulário de base (cursos, período e termo);
+     - os três valores da tabela;
+     - a declaração do gestor de que a relação com os vendedores está formalizada em contrato.
+   - O link usa as mesmas proteções do formulário público: campo-isca, tempo mínimo e limites por origem, e-mail e vendedor.
+   - Tudo é auditado. Vendedor suspenso perde o link e o cadastro, mas continua vendo o próprio extrato.
+   - Corrige falha antiga: a regra de papéis da tabela de escopos, removida na migração 11, volta a valer.
+7. **Jurídico** [Não verificado]:
+   - enquadramento como representação comercial (Lei 4.886/1965) ou prestação de serviço;
+   - emissão de NF/RPA;
+   - risco de vínculo de emprego.
+   A validar com o jurídico. Playbook §28: comissão não pode estimular matrícula inadequada. A carência, o estorno e a disputa existem para isso. Termo de validação, Anexo V atualizado.
+
 ---
 
 # Anexo histórico — v0.1 integral
