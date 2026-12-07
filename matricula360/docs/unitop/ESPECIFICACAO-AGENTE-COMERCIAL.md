@@ -190,7 +190,7 @@ A recuperação de matrícula parada (24 h) e a cobrança de documentos seguem o
 
 1. Aprovar o Playbook 2.0. O documento se declara proposta.
 2. Aprovar a matriz de descontos e a autonomia do agente por curso.
-3. Escolher a plataforma: Talos ou RD Conversas.
+3. Escolher a plataforma: Talos, RD Conversas ou o conector nativo do Matrícula 360° (proposta em `ATENDIMENTO-WHATSAPP.md`).
 4. Escolher o modelo e aprovar o contrato com o provedor de IA.
 5. Definir o horário permitido para mensagens ativas.
 6. Aprovar os modelos de mensagem do WhatsApp para a cadência.
