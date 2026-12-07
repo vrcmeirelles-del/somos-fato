@@ -2,7 +2,7 @@
 import { criarCliente, type Cliente, type Config, ErroApi } from './supabase';
 import type {
   AcessosIes, Bi, Detalhe, Estrutura, Eu, EventoAuditoria, Fila, IesMaster, ItemOportunidade, Pagina, Pendencia, PropostaLista,
-  ResultadoMaim, StatusProposta, Etapa, Dimensao, Canal, Papel, Central, ItemAgenda, Permissoes, Exportacao, Planejamento, RegistroConcorrencia, Campanhas, Funis, FunilOportunidade, VersaoFunil, Performance, Recuperacao, Recuperavel, Academia, Relacionamento, Formulario, SolicitacaoTitular, DocumentosOp, Evento, Seletivo, Comunicacao, FormularioPublico, PortalDados, ItemChecklist, PortalSeletivo, PortalMatricula, Bolsas, PortalBolsas, Rematricula, PortalRematricula, Casos, Campo, LeadCampo, Pesquisas, PortalPesquisa, CriterioBanca, Banca, Aproveitamento, DisciplinaAproveitamento, Conversas, Financeiro, Polos, Egressos, Automacoes, BiExecutivo, Implantacao, Convite, ConvitePublico, DadosAceite, CodigoAceite, ComprovanteAceite, Agente, FilaRegistro, Dossie, PortalCadastro, Paginas, PaginaPublica, Segmentos, PreviaSegmento, FiltroSegmento, Disparo, Fluxo, Envios, Marketing, ResultadoImportacao, DescadastroPublico, Scripts, Reputacao, Coach, CoachResumo,
+  ResultadoMaim, StatusProposta, Etapa, Dimensao, Canal, Papel, Central, ItemAgenda, Permissoes, Exportacao, Planejamento, RegistroConcorrencia, Campanhas, Funis, FunilOportunidade, VersaoFunil, Performance, Recuperacao, Recuperavel, Academia, Relacionamento, Formulario, SolicitacaoTitular, DocumentosOp, Evento, Seletivo, Comunicacao, FormularioPublico, PortalDados, ItemChecklist, PortalSeletivo, PortalMatricula, Bolsas, PortalBolsas, Rematricula, PortalRematricula, Casos, Campo, LeadCampo, Pesquisas, PortalPesquisa, CriterioBanca, Banca, Aproveitamento, DisciplinaAproveitamento, Conversas, Financeiro, Polos, Egressos, Automacoes, BiExecutivo, Implantacao, Convite, ConvitePublico, DadosAceite, CodigoAceite, ComprovanteAceite, Agente, FilaRegistro, Dossie, PortalCadastro, Paginas, PaginaPublica, Segmentos, PreviaSegmento, FiltroSegmento, Disparo, Fluxo, Envios, Marketing, ResultadoImportacao, DescadastroPublico, Scripts, Reputacao, Coach, CoachResumo, Videos, VideosOp, EnvioVideo, VideoPublico,
 } from './tipos';
 
 let cliente: Cliente | null = null;
@@ -219,6 +219,13 @@ export const api = {
   coachUsar: (sugestao: number, script: number) => c().rpc<{ uso_id: number; objecao_id: number; texto: string; sugestao_id: number }>('rpc_coach_usar', { p_sugestao: sugestao, p_script: script }),
   coachResumo: (ies: number, dias = 30) => c().rpc<CoachResumo>('rpc_coach_resumo', { p_ies: ies, p_dias: dias }),
   coachTermo: (ies: number, categoria: string, termo: string, peso: number | null) => c().rpc<{ id?: number; termo: string; peso?: number; removido?: boolean }>('rpc_coach_termo', { p_ies: ies, p_categoria: categoria, p_termo: termo, p_peso: peso }),
+  // migração 45: vídeos para o candidato
+  videos: (ies: number) => c().rpc<Videos>('rpc_videos', { p_ies: ies }),
+  salvarVideo: (ies: number, dados: Record<string, unknown>, id?: number) => c().rpc<{ id: number }>('rpc_salvar_video', { p_ies: ies, p_dados: dados, p_id: id ?? null }),
+  aprovarVideo: (id: number, aprovar = true) => c().rpc<{ id: number; aprovado: boolean }>('rpc_aprovar_video', { p_id: id, p_aprovar: aprovar }),
+  configurarVideos: (ies: number, endereco: string | null, rastreado: boolean) => c().rpc<{ endereco_publico: string | null }>('rpc_configurar_videos', { p_ies: ies, p_endereco_publico: endereco, p_link_rastreado: rastreado }),
+  videosOp: (op: number) => c().rpc<VideosOp>('rpc_videos_op', { p_op: op }),
+  enviarVideo: (op: number, video: number, canal: 'whatsapp' | 'email' | 'manual') => c().rpc<EnvioVideo>('rpc_enviar_video', { p_op: op, p_video: video, p_canal: canal }),
   // migração 41: reputação online
   reputacao: (ies: number) => c().rpc<Reputacao>('rpc_reputacao', { p_ies: ies }),
   configurarReputacao: (ies: number, dados: Record<string, unknown>) => c().rpc<Reputacao>('rpc_configurar_reputacao', { p_ies: ies, p_dados: dados }),
@@ -314,6 +321,7 @@ export const publico = {
   inscrever: (slug: string, dados: Record<string, unknown>) => c().rpcPublico<{ status: string; mensagem: string; portal?: string }>('rpc_publico_inscrever', { p_slug: slug, p_dados: dados }),
   portal: (t: string) => c().rpcPublico<PortalDados>('rpc_publico_portal', { p_token: t }),
   pagina: (slug: string, origem?: string) => c().rpcPublico<PaginaPublica>('rpc_publico_pagina', { p_slug: slug, p_origem: origem ?? null }),
+  video: (t: string) => c().rpcPublico<VideoPublico>('rpc_publico_video', { p_token: t }),
   descadastro: (t: string, confirmar = false, todos = false) => c().rpcPublico<DescadastroPublico>('rpc_publico_descadastro', { p_token: t, p_confirmar: confirmar, p_todos: todos }),
   cadastro: (t: string) => c().rpcPublico<PortalCadastro>('rpc_publico_cadastro', { p_token: t }),
   salvarCadastro: (t: string, dados: Record<string, unknown>) => c().rpcPublico<{ situacao: string }>('rpc_publico_salvar_cadastro', { p_token: t, p_dados: dados }),

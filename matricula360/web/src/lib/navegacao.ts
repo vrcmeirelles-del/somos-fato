@@ -3,7 +3,7 @@
 import {
   Activity, BarChart3, Landmark, Bot, Building, MessageCircleReply, Wallet, CalendarClock, CalendarDays, ClipboardList, FileCheck2, Gauge, MessagesSquare, PlugZap, BookOpen, Building2, ClipboardCheck, FileText, GraduationCap, HandCoins, HeartHandshake, KanbanSquare, KeyRound,
   LayoutDashboard, LayoutTemplate, LifeBuoy, Send, Inbox, MessageSquareQuote, Megaphone, RefreshCcw, Rocket, RotateCw, School, ScrollText, Settings, ShieldCheck, Target, Users, Workflow, type LucideIcon,
-  Star,
+  Star, Clapperboard,
 } from 'lucide-react';
 import type { Papel } from './tipos';
 
@@ -39,6 +39,7 @@ export const AMBIENTES: Ambiente[] = [
     { rotulo: 'Pipeline (CRM)', rota: (i) => `/ies/${i}/crm`, icone: KanbanSquare },
     { rotulo: 'Conversas aguardando resposta', rota: (i) => `/ies/${i}/conversas`, icone: MessageCircleReply, papeis: ['gestor', 'comercial'] },
     { rotulo: 'Scripts de objeção', rota: (i) => `/ies/${i}/scripts`, icone: MessageSquareQuote, papeis: ['gestor', 'reitoria', 'coordenador', 'comercial', 'secretaria'] },
+    { rotulo: 'Vídeos para o candidato', rota: (i) => `/ies/${i}/videos`, icone: Clapperboard, papeis: ['gestor', 'reitoria', 'coordenador', 'comercial', 'secretaria'] },
     { rotulo: 'Agenda comercial', rota: (i) => `/ies/${i}/agenda`, icone: CalendarClock, papeis: ['gestor', 'comercial'] },
   ] },
   { id: 'funis', rotulo: 'Funis Comerciais', icone: Workflow, itens: [

@@ -410,3 +410,15 @@ export interface CoachResumo { dias: number; consultas: number; equipe: number; 
   taxa_uso_pct: number | null; alertas: Record<string, number>; por_categoria: { categoria: string; consultas: number; escolhidas: number }[];
   scripts: { script_id: number; titulo: string; categoria: string; sugerido: number; escolhido: number }[];
   termos_proprios: { id: number; categoria: string; termo: string; peso: number }[]; termos_padrao: number; ia: CoachIa }
+// Migração 45: vídeos para o candidato (link externo; envio pela ficha, pela automação ou pelo agente).
+export type TipoVideo = 'institucional' | 'processo_seletivo' | 'infraestrutura' | 'curso' | 'coordenador' | 'depoimento';
+export interface Video { id: number; curso_id: number | null; curso: string | null; tipo: TipoVideo; titulo: string; descricao: string | null; url: string;
+  plataforma: string; duracao_seg: number | null; apresentador: string | null; mensagem: string | null; mensagem_padrao: string; autorizacao_imagem: boolean;
+  autorizacao_registro: string | null; ativo: boolean; ordem: number; versao: number; aprovado: boolean; aprovado_por: string | null; aprovado_em: string | null;
+  atualizado_em: string; envios: number; abertos: number; rastreados: number }
+export interface Videos { pode_gerir: boolean; pode_aprovar: boolean; endereco_publico: string | null; link_rastreado: boolean; automacao_ativa: boolean; videos: Video[] }
+export interface VideoDaOp { id: number; tipo: TipoVideo; titulo: string; descricao: string | null; plataforma: string; duracao_seg: number | null; apresentador: string | null;
+  do_curso: boolean; aprovado: boolean; enviado_em: string | null; aberto_em: string | null; envios: number }
+export interface VideosOp { videos: VideoDaOp[]; endereco_publico: string | null; link_rastreado: boolean; pode_enviar: boolean; bloqueios: { whatsapp: string | null; email: string | null } }
+export interface EnvioVideo { envio_id: number; status: string; texto: string; link: string; rastreado: boolean; link_relativo: boolean }
+export interface VideoPublico { url: string; titulo: string; plataforma: string; instituicao: string; demonstracao: boolean }

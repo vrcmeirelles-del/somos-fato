@@ -408,3 +408,38 @@ Regras para o agente:
 - para medir a superação, envie o `script_id` usado em `rpc_api_registrar`, como na seção 9.
 
 Privacidade: o texto da mensagem não é guardado. O registro do coach tem só categorias, termos do léxico, alertas e scripts sugeridos, e é apagado depois de 180 dias.
+
+## 12. Vídeos para o candidato (escopo `agente`, migração 45)
+
+O vídeo fica hospedado fora do sistema: YouTube não listado, Vimeo, Google Drive ou o site da instituição. O Matrícula 360° guarda o link, a mensagem que acompanha, a aprovação e a medição de abertura. O agente só vê e envia vídeos **aprovados pelo gestor**.
+
+### `rpc_api_videos`
+
+Parâmetros: `p_chave` e `p_op`.
+
+Devolve os vídeos que servem à oportunidade, nesta ordem: institucionais primeiro, depois os do curso (coordenação, apresentação do curso, depoimento). Cada item traz:
+- `id`, `tipo`, `titulo`, `descricao`, `duracao_seg` e `apresentador`;
+- `enviado_em` e `aberto_em`, quando houver envio;
+- `envios`.
+
+Use para decidir o envio:
+- o institucional vai para quem ainda não conhece a instituição;
+- o do curso vai quando o candidato mostrar interesse no curso;
+- um vídeo por vez.
+
+### `rpc_api_enviar_video`
+
+Parâmetros: `p_chave`, `p_op` e `p_video`.
+
+Registra o envio que o próprio agente vai fazer pelo WhatsApp e devolve:
+- `texto`: a mensagem pronta, com o nome do candidato e o link;
+- `link`: o link rastreável (`/v#<código>`), ou o link direto do vídeo se a instituição desligou o rastreio;
+- `link_relativo: true`: o link veio sem domínio, porque a instituição não configurou o endereço público. Monte-o sobre o endereço do site, como o `caminho_descadastro` da seção 7.
+
+Recusas:
+- `409`: vídeo não aprovado, candidato descadastrado do WhatsApp, ou o mesmo vídeo já enviado nos últimos 7 dias;
+- `429`: o candidato já recebeu 3 vídeos em 24 horas.
+
+### Link público `/v#<código>`
+
+Ao abrir, o candidato é levado ao vídeo, e a abertura fica registrada no envio e, quando o envio saiu pela caixa de saída, também como evento `clicada` da mensagem. A página não mostra nenhum dado do candidato. O link para de funcionar quando o vídeo é desativado, ou 365 dias depois do envio.

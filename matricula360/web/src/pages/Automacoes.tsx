@@ -18,6 +18,7 @@ export const REGRAS: Record<string, { nome: string; descricao: string; parametro
   limpeza_tecnica: { nome: 'Limpeza técnica', descricao: 'Apaga códigos de confirmação expirados.' },
   disparos: { nome: 'Disparos agendados', descricao: 'Na hora marcada, gera as mensagens dos disparos aprovados pelo gestor para o segmento escolhido, respeitando descadastro e base legal.' },
   nutricao: { nome: 'Fluxos de nutrição', descricao: 'Inscreve quem entra no segmento dos fluxos ativos, gera o passo do dia e interrompe quando a pessoa responde, avança de etapa ou se descadastra.' },
+  videos: { nome: 'Vídeos de boas-vindas', descricao: 'Lead que chega depois de a regra ser ligada recebe o vídeo institucional aprovado e, passado o intervalo, o vídeo do curso escolhido (coordenação primeiro). Pela caixa de saída, respeitando descadastro e o modo simulação; no máximo um envio por candidato a cada 24 horas.', parametro: { chave: 'horas_curso', rotulo: 'Horas entre o institucional e o do curso' } },
   reputacao: { nome: 'Reputação online', descricao: 'A cada resposta de pesquisa de aluno ou ingressante, envia o convite para avaliar no Google a todas as notas (sem filtro por satisfação) e abre caso ou tarefa quando a nota é baixa.' },
 };
 const resumo = (r: Record<string, unknown> | null | undefined) => !r ? '—' : Object.entries(r).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${String(v)}`).join(' · ');

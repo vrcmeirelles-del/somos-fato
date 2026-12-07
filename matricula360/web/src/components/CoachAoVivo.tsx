@@ -1,4 +1,4 @@
-import { AlertTriangle, Copy, Info, Lightbulb, Sparkles } from 'lucide-react';
+import { AlertTriangle, Clapperboard, Copy, Info, Lightbulb, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '../lib/api';
 import { CATEGORIAS_OBJECAO } from '../lib/crm';
@@ -29,6 +29,14 @@ const COR_ALERTA: Record<CoachAlerta['nivel'], string> = {
   atencao: 'border-amber-300 bg-amber-50 text-alerta',
   info: 'border-linha bg-tec-50 text-marinho',
 };
+// Vídeo que reforça a resposta, conforme a objeção identificada (o envio fica no painel de vídeos da ficha).
+export function dicaVideo(r: Coach): string | null {
+  if (r.alertas.some((a) => a.tipo === 'desistencia' || a.tipo === 'canal_descadastrado')) return null;
+  const cats = r.categorias.slice(0, 2).map((c) => c.categoria);
+  if (cats.some((c) => c === 'credibilidade' || c === 'concorrencia')) return 'Reforce com o vídeo institucional (painel “Vídeos para o candidato”, nesta ficha).';
+  if (cats.some((c) => c === 'empregabilidade' || c === 'ead_qualidade' || c === 'outra')) return 'Reforce com o vídeo do curso ou o recado da coordenação (painel “Vídeos para o candidato”, nesta ficha).';
+  return null;
+}
 const CONFIANCA: Record<CoachSugestao['confianca'], 'ok' | 'pend' | undefined> = { alta: 'ok', media: 'pend', baixa: undefined };
 
 // Coach ao vivo (versão 1): o atendente cola a mensagem do candidato e recebe até 3 scripts da biblioteca, com o nome e o curso
@@ -93,6 +101,7 @@ function Resultado({ r, fazer, enviando, manual }: { r: Coach; fazer: Fazer; env
       {r.categorias.length > 0 && (
         <p className="flex flex-wrap items-center gap-1 text-xs text-suave">Identificado:
           {r.categorias.slice(0, 4).map((c) => <Chip key={c.categoria} tipo="tec">{rotulo(c.categoria)}</Chip>)}</p>)}
+      {dicaVideo(r) && <p className="flex items-start gap-2 rounded-lg border border-linha bg-white px-3 py-2 text-sm"><Clapperboard className="mt-0.5 h-4 w-4 shrink-0 text-tec" aria-hidden />{dicaVideo(r)}</p>}
       {r.sugestoes.map((s, i) => <CartaoSugestao key={s.script_id} s={s} aberto={i === 0} sugestao={r.sugestao_id} fazer={fazer} enviando={enviando} />)}
       {r.sem_correspondencia && (
         <div className="rounded-lg border border-linha bg-white p-3 text-sm">

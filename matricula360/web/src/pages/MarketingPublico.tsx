@@ -1,4 +1,4 @@
-import { CheckCircle2, Loader2, MailX } from 'lucide-react';
+import { CheckCircle2, Loader2, MailX, PlayCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { BlocosPagina } from '../components/BlocosPagina';
@@ -54,6 +54,31 @@ export function Descadastro() {
               <button className="btn mt-3" disabled={acao.enviando} onClick={() => pedir(false)}>Sim, não quero mais receber por {canal}</button></>}
         {!d.todos && <button className="btn btn-fantasma btn-peq mt-3 block" disabled={acao.enviando} onClick={() => pedir(true)}>Não quero receber por nenhum canal</button>}
         <p className="nota mt-3">Mensagens sobre uma matrícula em andamento podem continuar pelo portal do candidato.</p>
+      </div>
+    </Moldura>
+  );
+}
+
+// Link de vídeo enviado ao candidato (/v#<código>): registra a abertura e leva ao vídeo. Nenhum dado do candidato na página.
+export function VideoPublicoPagina() {
+  const token = typeof location !== 'undefined' ? location.hash.replace(/^#/, '') : '';
+  const r = useCarregar(async () => { await publico.iniciar(); return publico.video(token); }, [token]);
+  const d = r.dados;
+  useEffect(() => {
+    if (!d) return;
+    document.title = `${d.titulo} · ${d.instituicao}`;
+    if (!d.demonstracao) window.location.replace(d.url);
+  }, [d]);
+  if (!token) return <Moldura><p>Abra o link do vídeo recebido na mensagem.</p></Moldura>;
+  if (r.erro) return <Moldura><p role="alert" className="text-erro">{r.erro.message}</p></Moldura>;
+  if (!d) return <Moldura><p className="flex items-center gap-2 text-suave"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />Abrindo o vídeo…</p></Moldura>;
+  return (
+    <Moldura instituicao={d.instituicao}>
+      <div className="rounded-xl border border-linha bg-white p-5">
+        <h1 className="flex items-center gap-2 text-xl font-semibold text-marinho"><PlayCircle className="h-5 w-5" aria-hidden />{d.titulo}</h1>
+        {d.demonstracao
+          ? <p className="mt-2">Este é um vídeo de demonstração (fictício). Em uma instituição real, o candidato seria levado direto ao vídeo.</p>
+          : <><p className="mt-2 text-suave">Abrindo o vídeo…</p><a className="btn mt-3 inline-flex" href={d.url} rel="noopener noreferrer">Assistir agora</a></>}
       </div>
     </Moldura>
   );

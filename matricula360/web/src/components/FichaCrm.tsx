@@ -16,6 +16,7 @@ import type { ComprovanteAceite, Detalhe, DisciplinaAproveitamento } from '../li
 import { useSessao } from './Layout';
 import { CoachAoVivo } from './CoachAoVivo';
 import { ScriptsSugeridos } from './ScriptsSugeridos';
+import { VideosNaFicha } from './VideosNaFicha';
 import { Campo, Chip } from './ui';
 
 type Fazer = (fn: () => Promise<string>) => Promise<void>;
@@ -84,6 +85,7 @@ export function Relacionamento({ d, fazer, enviando, podeEditar }: { d: Detalhe;
         )}
       </section>
       {podeEditar && <CoachAoVivo op={op} fazer={fazer} enviando={enviando} />}
+      <VideosNaFicha op={op} fazer={fazer} enviando={enviando} />
       <section>
         <H icone={ShieldQuestion}>Objeções</H>
         {(d.objecoes ?? []).length ? <ul className="mb-2 text-sm">{d.objecoes!.map((o) => (

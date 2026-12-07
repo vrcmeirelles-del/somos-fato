@@ -372,6 +372,37 @@ Pedido do responsável (06/12/2026): implantar a versão 1 e deixar a versão 2 
      - o núcleo determinístico continua como reserva.
 6. **Limites conhecidos da v1.** Não entende negação ("não está caro") nem ironia. Mensagens longas com várias objeções trazem a dominante primeiro. O léxico precisa de ajuste regional, que é feito pelo gestor.
 
+### 13.16 Vídeos para o candidato (migração 45, 07/12/2026)
+Pedido do responsável (07/12/2026): enviar vídeo institucional ao candidato e, escolhido o curso, o vídeo da coordenação ou do curso.
+1. **Biblioteca.**
+   - Tipos sem curso: institucional e "como ingressar".
+   - Tipos do curso: coordenação e apresentação do curso.
+   - Tipos com ou sem curso: depoimento e infraestrutura.
+   - O vídeo fica hospedado fora (YouTube não listado, Vimeo, Drive ou site próprio). O sistema guarda só o link: nenhum armazenamento nem serviço pago.
+2. **Governança.**
+   - O gestor cadastra os institucionais. Gestor e coordenação cadastram os do curso; a coordenação, só os do próprio curso.
+   - Só o gestor aprova. Só vídeo aprovado é enviado. Editar gera nova versão e exige nova aprovação.
+   - Vídeo com pessoa (coordenação, depoimento) só é aprovado com a autorização de uso de imagem e voz registrada, incluindo onde está arquivada [Não verificado: modelo do termo a validar com o jurídico].
+3. **Envio pela ficha.**
+   - Três opções: WhatsApp e e-mail pela caixa de saída (respeitam descadastro, base legal e o modo simulação), ou "Copiar mensagem" para o atendente colar na conversa.
+   - A mensagem padrão muda por tipo e pode ser trocada; usa {{nome}}, {{curso}}, {{instituicao}} e {{video}}.
+   - O coach ao vivo (13.15) sugere o vídeo institucional diante de credibilidade ou concorrência, e o do curso diante de empregabilidade ou EaD.
+4. **Medição.**
+   - O link rastreável (/v#código) registra a abertura; a ficha mostra enviado e aberto, e a biblioteca mostra envios e a taxa de abertura.
+   - Troca de prévia: a prévia do WhatsApp mostra o site, não a capa do vídeo. O gestor pode trocar pelo link direto (com capa, sem medir abertura).
+   - Sem o endereço público do site configurado, o envio pela caixa de saída é bloqueado, para não sair link quebrado.
+5. **Limites.** Um mesmo vídeo não é reenviado ao mesmo candidato em 7 dias, e cada candidato recebe no máximo 3 vídeos em 24 horas.
+6. **Automação "Vídeos de boas-vindas" (desligada por padrão).**
+   - Vale só para leads que chegam depois de a regra ser ligada (nada de disparo em massa para a base antiga), até 7 dias.
+   - O lead recebe o institucional e, passado o intervalo (padrão 24 h), o vídeo do curso, com a coordenação primeiro.
+   - Usa a caixa de saída: WhatsApp, ou e-mail quando o WhatsApp está bloqueado.
+7. **Agente comercial.** `rpc_api_videos` e `rpc_api_enviar_video`: só vídeos aprovados, envio registrado como agente.
+8. **Demonstração.**
+   - Vídeos fictícios (exemplo.invalid), aprovados com autorização fictícia, além de envios e aberturas fictícios.
+   - A página do link avisa que o vídeo é fictício.
+   - Restaurar a demonstração mantém a biblioteca, para o apresentador poder trocar por links reais, e recria os envios.
+9. **Próximo passo, fora do escopo.** Enviar o arquivo de vídeo como mídia nativa do WhatsApp exige hospedagem própria e o provedor de WhatsApp contratado; depende de autorização.
+
 ---
 
 # Anexo histórico — v0.1 integral

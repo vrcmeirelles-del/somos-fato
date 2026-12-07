@@ -46,7 +46,8 @@ import { Performance } from './pages/Performance';
 import { Permissoes } from './pages/Permissoes';
 import { Propostas } from './pages/Propostas';
 import { FormularioPublico, Portal } from './pages/Publico';
-import { Descadastro, PaginaPublica } from './pages/MarketingPublico';
+import { Descadastro, PaginaPublica, VideoPublicoPagina } from './pages/MarketingPublico';
+import { Videos } from './pages/Videos';
 import { Recuperacao } from './pages/Recuperacao';
 import { Relacionamento } from './pages/Relacionamento';
 
@@ -63,8 +64,8 @@ export function App() {
   }, [carregarEu]);
 
   // Área pública (formulário de captação e portal do candidato) não depende de login nem de rpc_me.
-  if (location.pathname.startsWith('/f/') || location.pathname.startsWith('/p/') || location.pathname === '/portal' || location.pathname === '/convite' || location.pathname === '/descadastro') {
-    return <Routes><Route path="/f/:slug" element={<FormularioPublico />} /><Route path="/portal" element={<Portal />} /><Route path="/convite" element={<Convite />} /><Route path="/p/:slug" element={<PaginaPublica />} /><Route path="/descadastro" element={<Descadastro />} /></Routes>;
+  if (location.pathname.startsWith('/f/') || location.pathname.startsWith('/p/') || location.pathname === '/portal' || location.pathname === '/convite' || location.pathname === '/descadastro' || location.pathname === '/v') {
+    return <Routes><Route path="/f/:slug" element={<FormularioPublico />} /><Route path="/portal" element={<Portal />} /><Route path="/convite" element={<Convite />} /><Route path="/p/:slug" element={<PaginaPublica />} /><Route path="/descadastro" element={<Descadastro />} /><Route path="/v" element={<VideoPublicoPagina />} /></Routes>;
   }
   if (erroInicio) return <p role="alert" className="p-6 text-erro">{erroInicio}</p>;
   if (!pronto) return <div className="p-6"><Carregando /></div>;
@@ -140,6 +141,7 @@ function Rotas({ eu, abrir, versao }: { eu: Eu; abrir: (id: number) => void; ver
       <Route path="/ies/:ies/agente" element={<ExigeIes><AgenteComercial /></ExigeIes>} />
       <Route path="/ies/:ies/paginas" element={<ExigeIes><PaginasCaptacao /></ExigeIes>} />
       <Route path="/ies/:ies/scripts" element={<ExigeIes><Scripts /></ExigeIes>} />
+      <Route path="/ies/:ies/videos" element={<ExigeIes><Videos /></ExigeIes>} />
       <Route path="/ies/:ies/nutricao" element={<ExigeIes><Nutricao /></ExigeIes>} />
       <Route path="/ies/:ies/reputacao" element={<ExigeIes><ReputacaoOnline abrirDetalhe={abrir} /></ExigeIes>} />
       <Route path="/ies/:ies/envios" element={<ExigeIes><Envios /></ExigeIes>} />

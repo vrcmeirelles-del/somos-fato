@@ -127,6 +127,10 @@ export function descreverEvento(e: Pick<EventoAuditoria, 'acao' | 'dados' | 'ent
     case 'script.salvar': return 'Script de objeção salvo (aguarda aprovação).';
     case 'script.aprovar': return `${s('aprovar') === 'false' ? 'Aprovação retirada de' : 'Aprovados'} ${s('quantidade')} script(s) de objeção.`;
     case 'script.usar': return 'Script de objeção usado no atendimento.';
+    case 'video.salvar': return `Vídeo salvo: "${s('titulo')}" (aguarda aprovação).`;
+    case 'video.aprovar': return `${s('aprovar') === 'false' ? 'Aprovação retirada do vídeo' : 'Vídeo aprovado para envio'}: "${s('titulo')}".`;
+    case 'video.enviar': return `Vídeo enviado ao candidato (${rotulo(s('canal'))}, ${s('origem') === 'automacao' ? 'automação' : s('origem')}).`;
+    case 'videos.configurar': return `Links de vídeo configurados: ${s('endereco_publico') || 'sem endereço público'}, ${s('link_rastreado') === 'false' ? 'link direto' : 'link rastreável'}.`;
     case 'coach.termo_salvar': return `Termo do coach ao vivo salvo: "${s('termo')}" em ${rotulo(s('categoria'))}, peso ${s('peso')}.`;
     case 'coach.termo_remover': return `Termo do coach ao vivo removido: "${s('termo')}" em ${rotulo(s('categoria'))}.`;
     // Marketing (migração 38)
