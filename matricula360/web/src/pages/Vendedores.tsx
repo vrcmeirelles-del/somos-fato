@@ -13,6 +13,7 @@ import { origemDaUrl } from '../lib/origem';
 import type { ErroApi } from '../lib/supabase';
 import type { CategoriaComissao, Eu, PainelComissoes, PainelVendedor, ValoresComissao } from '../lib/tipos';
 import { FormInscricao, InscricaoConcluida, Moldura } from './Publico';
+import { NovaSenha } from './RedefinirSenha';
 
 type Fazer = (fn: () => Promise<string>) => Promise<void>;
 const CATEGORIAS: CategoriaComissao[] = ['pos', 'graduacao_presencial', 'graduacao_ead'];
@@ -154,6 +155,8 @@ function CadastrarCandidato({ d, fazer, enviando }: { d: PainelVendedor; fazer: 
 function MinhaConta() {
   const [recarga, setRecarga] = useState(0);
   const [cadastrando, setCadastrando] = useState(false);
+  const [trocando, setTrocando] = useState(false);
+  const [trocou, setTrocou] = useState(false);
   const f = useCarregar(() => api.fatores().catch(() => []), [recarga]);
   const verificado = (f.dados ?? []).some((x) => x.status === 'verified');
   return (
@@ -161,6 +164,9 @@ function MinhaConta() {
       <p className="text-sm">{verificado ? <>Verificação em duas etapas ativa <Chip tipo="ok">protegida</Chip></> : <>Sem verificação em duas etapas <Chip tipo="pend">só senha</Chip></>}</p>
       {!verificado && !cadastrando && <button className="btn btn-peq mt-2" onClick={() => setCadastrando(true)}>Ativar verificação em duas etapas</button>}
       {cadastrando && <div className="mt-3 max-w-md"><DoisFatores modo="cadastro" aoConcluir={() => { setCadastrando(false); setRecarga((n) => n + 1); }} aoSair={() => setCadastrando(false)} /></div>}
+      {!trocando && !trocou && <button className={`btn btn-fantasma btn-peq mt-2 ${!verificado && !cadastrando ? "ml-2" : ""}`} onClick={() => setTrocando(true)}>Trocar senha</button>}
+      {trocou && <p role="status" className="mt-2 text-sm text-ok">Senha alterada.</p>}
+      {trocando && <div className="mt-3 max-w-md"><NovaSenha rotulo="Trocar senha" aoConcluir={() => { setTrocando(false); setTrocou(true); }} /></div>}
     </Cartao>
   );
 }

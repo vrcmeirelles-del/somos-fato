@@ -39,7 +39,7 @@ export function criarCliente(url: string, chave: string, http: typeof fetch = (.
       email: email ?? (d.user as { email?: string } | undefined)?.email });
   }
   // Verificação em duas etapas (Supabase Auth MFA, TOTP). O banco confere o nível da sessão (aal) em cada operação.
-  async function authSessao(metodo: 'GET' | 'POST' | 'DELETE', caminho: string, corpo?: unknown) {
+  async function authSessao(metodo: 'GET' | 'POST' | 'PUT' | 'DELETE', caminho: string, corpo?: unknown) {
     const s = lerSessao();
     if (!s) throw new ErroApi('Sessão ausente', 401);
     const r = await http(`${url}/auth/v1/${caminho}`, {
@@ -47,8 +47,46 @@ export function criarCliente(url: string, chave: string, http: typeof fetch = (.
       ...(metodo === 'GET' ? {} : { body: JSON.stringify(corpo ?? {}) }),
     });
     const d = (await r.json().catch(() => ({}))) as Record<string, unknown>;
-    if (!r.ok) throw new ErroApi(r.status === 422 && /code/i.test(String(d.msg ?? d.message ?? '')) ? 'Código inválido ou expirado' : String(d.msg || d.message || d.error_description || `Erro ${r.status}`), r.status);
+    if (!r.ok) throw new ErroApi(r.status === 422 && /code/i.test(String(d.msg ?? d.message ?? '')) ? 'Código inválido ou expirado' : String(d.msg || d.message || d.error_description || `Erro ${r.status}`), r.status,
+      typeof d.error_code === 'string' ? d.error_code : undefined);
     return d;
+  }
+  // Redefinição de senha (Supabase Auth). O pedido responde igual exista ou não a conta: não revela quem tem cadastro.
+  async function pedirRedefinicao(email: string, voltarPara: string) {
+    const r = await http(`${url}/auth/v1/recover?redirect_to=${encodeURIComponent(voltarPara)}`, {
+      method: 'POST', headers: { apikey: chave, 'content-type': 'application/json' }, body: JSON.stringify({ email: email.trim() }),
+    });
+    if (r.ok) return;
+    const d = (await r.json().catch(() => ({}))) as Record<string, unknown>;
+    if (r.status === 429) throw new ErroApi('Muitos pedidos seguidos. Aguarde alguns minutos e tente de novo.', 429, 'over_email_send_rate_limit');
+    if (r.status === 400 || r.status === 422) throw new ErroApi('Confira o e-mail digitado.', r.status, typeof d.error_code === 'string' ? d.error_code : undefined);
+    throw new ErroApi('Não foi possível enviar o link agora. Tente de novo em instantes.', r.status);
+  }
+  // O link do e-mail volta com a sessão de recuperação no fragmento (#access_token=…&type=recovery) ou com o erro.
+  function assumirRecuperacao(fragmento: string): 'ok' | 'sem_link' {
+    const p = new URLSearchParams(fragmento.replace(/^#/, ''));
+    if (p.get('error') || p.get('error_code')) {
+      const expirado = p.get('error_code') === 'otp_expired' || /expired|invalid/i.test(p.get('error_description') ?? '');
+      throw new ErroApi(expirado ? 'Este link expirou ou já foi usado. Peça um novo.' : 'Link de redefinição inválido. Peça um novo.', 401, p.get('error_code') ?? 'link_invalido');
+    }
+    if (!p.get('access_token') || !p.get('refresh_token')) return 'sem_link';
+    if (p.get('type') !== 'recovery') throw new ErroApi('Este link não é de redefinição de senha.', 400, 'link_invalido');
+    guardar({ access_token: p.get('access_token'), refresh_token: p.get('refresh_token'), expires_in: Number(p.get('expires_in')) || 3600 });
+    return 'ok';
+  }
+  // Troca a senha da sessão atual. Conta com verificação em duas etapas exige sessão confirmada pelo código (aal2).
+  async function alterarSenha(nova: string) {
+    if (nova.length < 8) throw new ErroApi('A senha precisa ter pelo menos 8 caracteres.', 422, 'senha_curta');
+    try {
+      await authSessao('PUT', 'user', { password: nova });
+    } catch (e) {
+      const x = e as ErroApi;
+      if (x.codigo === 'insufficient_aal' || /AAL2/i.test(x.message)) throw new ErroApi('Confirme o código do aplicativo autenticador para trocar a senha.', 403, 'insufficient_aal');
+      if (x.codigo === 'same_password') throw new ErroApi('A nova senha precisa ser diferente da atual.', 422, 'same_password');
+      if (x.codigo === 'weak_password') throw new ErroApi('Senha fraca: use mais caracteres, misturando letras, números e símbolos.', 422, 'weak_password');
+      if (x.status === 401) throw new ErroApi('Sessão expirada. Peça um novo link de redefinição.', 401, x.codigo);
+      throw x;
+    }
   }
   async function fatores(): Promise<Fator[]> {
     const u = await authSessao('GET', 'user');
@@ -105,6 +143,6 @@ export function criarCliente(url: string, chave: string, http: typeof fetch = (.
     if (!r.ok) throw new ErroApi(d?.message || `Erro ${r.status}`, (d?.code && STATUS_POR_CODIGO[d.code]) || r.status, d?.code, d?.details);
     return d as T;
   }
-  return { entrar, cadastrar, sair, rpc, rpcPublico, fatores, cadastrarTotp, verificarTotp, removerFator };
+  return { entrar, cadastrar, sair, rpc, rpcPublico, fatores, cadastrarTotp, verificarTotp, removerFator, pedirRedefinicao, assumirRecuperacao, alterarSenha };
 }
 export type Cliente = ReturnType<typeof criarCliente>;

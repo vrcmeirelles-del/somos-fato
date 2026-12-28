@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react';
+import { KeyRound, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { DoisFatores } from '../components/DoisFatores';
 import { useSessao } from '../components/Layout';
@@ -6,8 +6,9 @@ import { Aviso, Cartao, Chip, Estado, Mensagem, Titulo, Vazio } from '../compone
 import { api } from '../lib/api';
 import { useAcao, useCarregar } from '../lib/hooks';
 import type { ErroApi } from '../lib/supabase';
+import { NovaSenha } from './RedefinirSenha';
 
-// Verificação em duas etapas: a própria conta (todos) e a exigência para a equipe da IES (gestor).
+// Segurança da conta: troca de senha e verificação em duas etapas da própria conta (todos) e a exigência para a equipe da IES (gestor).
 export function Seguranca() {
   const { ies, tem } = useSessao();
   const [recarga, setRecarga] = useState(0);
@@ -15,12 +16,13 @@ export function Seguranca() {
   const equipe = useCarregar(() => (tem('gestor') ? api.situacao2fa(ies!) : Promise.resolve(null)), [ies, recarga]);
   const acao = useAcao();
   const [cadastrando, setCadastrando] = useState(false);
+  const [trocouSenha, setTrocouSenha] = useState(false);
   const fazer = (fn: () => Promise<string>) => acao.executar(async () => { const t = await fn(); setRecarga((n) => n + 1); return t; });
   const d = conta.dados;
   const verificado = d?.f.find((f) => f.status === 'verified');
   return (
     <>
-      <Titulo titulo="Verificação em duas etapas" subtitulo="Código de um aplicativo autenticador além da senha (TOTP do Supabase Auth, sem custo)." />
+      <Titulo titulo="Segurança da conta" subtitulo="Senha e verificação em duas etapas (código de um aplicativo autenticador além da senha; TOTP do Supabase Auth, sem custo)." />
       {(conta.erro as ErroApi | null)?.codigo === 'PGRST202' ? <Vazio texto="Disponível após a migração 26 do banco." /> : <Estado carregando={conta.carregando && !d} erro={conta.erro} />}
       <Mensagem m={acao.mensagem} />
       {d && (
@@ -32,6 +34,12 @@ export function Seguranca() {
             {cadastrando && <div className="mt-3 max-w-md"><DoisFatores modo="cadastro" aoConcluir={() => { setCadastrando(false); setRecarga((n) => n + 1); }} aoSair={() => setCadastrando(false)} /></div>}
             {verificado && !d.s.exigido && <button className="btn btn-fantasma btn-peq mt-2" disabled={acao.enviando} onClick={() => {
               if (window.confirm('Remover o aplicativo autenticador? Sua conta voltará a usar só a senha.')) void fazer(async () => { await api.removerFator(verificado.id); return 'Aplicativo autenticador removido.'; }); }}>Remover aplicativo autenticador</button>}
+          </Cartao>
+          <Cartao titulo="Senha" icone={KeyRound}>
+            <p className="mb-3 text-sm">Troque a senha da sua conta.{verificado ? ' Como a verificação em duas etapas está ativa, o código do aplicativo pode ser pedido.' : ''}</p>
+            {trocouSenha ? <><p role="status" className="text-sm text-ok">Senha alterada.</p>
+              <button className="btn btn-fantasma btn-peq mt-2" onClick={() => setTrocouSenha(false)}>Trocar de novo</button></>
+              : <div className="max-w-md"><NovaSenha rotulo="Trocar senha" aoConcluir={() => setTrocouSenha(true)} /></div>}
           </Cartao>
           {equipe.dados && (
             <Cartao titulo="Exigência para a equipe da instituição">

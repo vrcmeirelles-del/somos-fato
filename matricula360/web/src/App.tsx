@@ -52,6 +52,7 @@ import { AtendimentoWhatsapp } from './pages/AtendimentoWhatsapp';
 import { AlunosVertice } from './pages/AlunosVertice';
 import { AreaVendedor, Comissoes, LinkVendedorPublico } from './pages/Vendedores';
 import { Recuperacao } from './pages/Recuperacao';
+import { RedefinirSenha } from './pages/RedefinirSenha';
 import { Relacionamento } from './pages/Relacionamento';
 
 export function App() {
@@ -67,8 +68,8 @@ export function App() {
   }, [carregarEu]);
 
   // Área pública (formulário de captação e portal do candidato) não depende de login nem de rpc_me.
-  if (location.pathname.startsWith('/f/') || location.pathname.startsWith('/m/') || location.pathname.startsWith('/p/') || location.pathname === '/portal' || location.pathname === '/convite' || location.pathname === '/descadastro' || location.pathname === '/v') {
-    return <Routes><Route path="/f/:slug" element={<FormularioPublico />} /><Route path="/portal" element={<Portal />} /><Route path="/convite" element={<Convite />} /><Route path="/p/:slug" element={<PaginaPublica />} /><Route path="/descadastro" element={<Descadastro />} /><Route path="/v" element={<VideoPublicoPagina />} /><Route path="/m/:codigo" element={<LinkVendedorPublico />} /></Routes>;
+  if (location.pathname.startsWith('/f/') || location.pathname.startsWith('/m/') || location.pathname.startsWith('/p/') || location.pathname === '/portal' || location.pathname === '/convite' || location.pathname === '/descadastro' || location.pathname === '/v' || location.pathname === '/redefinir-senha') {
+    return <Routes><Route path="/f/:slug" element={<FormularioPublico />} /><Route path="/portal" element={<Portal />} /><Route path="/convite" element={<Convite />} /><Route path="/p/:slug" element={<PaginaPublica />} /><Route path="/descadastro" element={<Descadastro />} /><Route path="/v" element={<VideoPublicoPagina />} /><Route path="/m/:codigo" element={<LinkVendedorPublico />} /><Route path="/redefinir-senha" element={<RedefinirSenha />} /></Routes>;
   }
   if (erroInicio) return <p role="alert" className="p-6 text-erro">{erroInicio}</p>;
   if (!pronto) return <div className="p-6"><Carregando /></div>;

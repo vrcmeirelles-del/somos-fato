@@ -54,6 +54,10 @@ O build **recusa** qualquer chave que não seja publicável. A chave secreta nun
 
 Em **Authentication → URL Configuration → Site URL**, informe `https://matricula360.somosfato.com.br`. Os e-mails de convite e de redefinição de senha passam a apontar para lá.
 
+Na mesma tela, em **Redirect URLs**, adicione `https://matricula360.somosfato.com.br/redefinir-senha`. Sem esse endereço na lista, o link do e-mail de "Esqueci minha senha" cai na Site URL, e não na tela de criar a nova senha.
+
+O e-mail de redefinição sai pelo envio padrão do Supabase Auth, sem custo, mas com limite baixo de mensagens por hora. Se o limite estourar, a tela avisa para aguardar. Para volume maior, o Supabase permite configurar um SMTP próprio em **Authentication → Emails → SMTP Settings**, mas o provedor pode ter custo: só configure com autorização.
+
 ## Antes de fazer merge do PR #1 no `main`
 
 Confira o serviço **atual** do somosfato.com.br no Render: o **Publish Directory** deve ser `dist`.
