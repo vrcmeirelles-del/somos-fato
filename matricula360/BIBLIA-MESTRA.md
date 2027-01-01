@@ -491,6 +491,17 @@ Decisão do responsável (07/12/2026): o vendedor externo recebe um link pessoal
    - risco de vínculo de emprego.
    A validar com o jurídico. Playbook §28: comissão não pode estimular matrícula inadequada. A carência, o estorno e a disputa existem para isso. Termo de validação, Anexo V atualizado.
 
+### 13.20 Prazo de atendimento da captação para a Vértice (migração 49, 01/01/2027)
+Decisão do responsável (01/01/2027): o Matrícula 360° é o CRM da Vértice, e o prazo de primeiro atendimento é de 2 dias úteis. A Automação 360° da Vértice lê os números e gera os alertas de lead sem atendimento e de atendimento fora do prazo.
+1. **Política.** `ies.sla_captacao_dias_uteis` (padrão 2; de 1 a 10). Dias úteis = segunda a sexta, fuso America/Sao_Paulo. A versão vai na resposta (`captacao-sla-v1-2du`) e muda quando o prazo muda.
+2. **O que conta como atendimento.** Contato de saída registrado pela equipe (ligação, WhatsApp, e-mail, visita, reunião) ou tarefa de primeiro contato concluída. Não contam: anotação interna, mensagem recebida do candidato e resposta automática do agente.
+3. **O que sai, por curso** (no bloco `atendimento` de `rpc_api_indicadores`; o contrato continua `m360.indicadores.v1`, acréscimo compatível):
+   - `sem_atendimento`: oportunidades ainda em "novo", sem atendimento e com o prazo vencido (estoque atual);
+   - `prazos_vencidos`, `no_prazo`, `fora_do_prazo` e `sem_registro`: oportunidades cujo prazo venceu nos últimos 30 dias (fluxo). `sem_registro` é a que avançou de etapa sem contato registrado: não entra como violação nem como atendimento.
+   Vão também o código de curso da Vértice e os totais. Nenhum dado pessoal, identificador de pessoa ou de oportunidade, nem texto livre.
+4. **Limites.** Feriados não são descontados (a resposta declara isso). Só leitura: nada é enviado, atribuído ou alterado.
+5. **Testes.** `supabase/teste-local/131_testes_atendimento_captacao.sql`: 20 verificações (dias úteis, cada caso de atendimento, isolamento entre instituições e permissões). Aplicar: `supabase/APLICAR-049-NO-SQL-EDITOR.sql`.
+
 ---
 
 # Anexo histórico — v0.1 integral
